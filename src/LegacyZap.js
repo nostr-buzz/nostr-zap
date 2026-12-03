@@ -399,6 +399,10 @@ const renderDialog = (htmlStrTemplate) => {
     }
   });
 
+  // A client-side router may have replaced <body> and dropped the host with it.
+  if (legacyHost && !legacyHost.isConnected) {
+    document.body.appendChild(legacyHost);
+  }
   shadow.appendChild(dialog);
 
   return dialog;

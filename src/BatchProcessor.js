@@ -359,6 +359,9 @@ export class ProfileProcessor extends BatchProcessor {
         this.setCachedItem(event.pubkey, event);
       }
       processedItems.add(event.pubkey);
+      // Hand the profile over as soon as one relay has it, instead of holding
+      // every profile in the batch until the slowest (or a missing) one settles.
+      this.resolveItem(event.pubkey, latestEvents.get(event.pubkey));
     };
 
     try {

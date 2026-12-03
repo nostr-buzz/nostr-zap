@@ -142,7 +142,9 @@ export const APP_CONFIG = {
     DEFAULT_BATCH_DELAY: 100,
     DEFAULT_MAX_CACHE_AGE: 1800000, // 30 minutes
     DEFAULT_RELAY_URLS: [],
-    TIMEOUT_DURATION: 500,
+    // How long to wait for relays to answer a batched lookup (profiles, referenced
+    // events). Relays need time to connect; 500ms cut almost every lookup short.
+    TIMEOUT_DURATION: 4000,
   },
 };
 

@@ -97,15 +97,20 @@ async function handleButtonClick(button, viewId) {
   }
 }
 
+// View ids must stay unique for the life of the page. On sites that swap pages without a
+// reload (client-side routers), numbering buttons by their position would hand a new page's
+// button the id, and with it the cached zaps, of a button from the page before.
+let nextViewNumber = 0;
+
 function initializeApp() {
   Object.entries(APP_CONFIG.LIBRARIES).forEach(([key, value]) => {
     window[key] = value;
   });
 
-  document.querySelectorAll("button[data-nzv-id]").forEach((button, index) => {
+  document.querySelectorAll("button[data-nzv-id]").forEach((button) => {
     if (button.hasAttribute("data-zap-view-id")) return;
 
-    const viewId = `nostr-zap-${index}`;
+    const viewId = `nostr-zap-${nextViewNumber++}`;
     button.setAttribute("data-zap-view-id", viewId);
 
     // If data-zap-color-mode is missing, apply the default

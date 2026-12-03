@@ -455,7 +455,24 @@ class NostrZapViewDialog extends HTMLElement {
     // For note/nevent targets, avoid linking out to external clients.
     const decoded = identifier ? safeNip19Decode(identifier) : null;
     const isNoteTarget = decoded?.type === "note" || decoded?.type === "nevent";
-    if (isNoteTarget) {
+    // data-title-url on the button sets where the title links to: a http(s) address,
+    // or "none" for a title that is not a link (e.g. when the target has no page on Nostr).
+    const titleUrlAttr = fetchButton.getAttribute("data-title-url");
+    let titleUrl = null;
+    if (titleUrlAttr && titleUrlAttr.trim().toLowerCase() !== "none") {
+      try {
+        const parsed = new URL(titleUrlAttr, window.location.href);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") titleUrl = parsed.href;
+      } catch {
+        titleUrl = null;
+      }
+    }
+    if (titleUrlAttr !== null && titleUrl) {
+      title.href = titleUrl;
+      title.setAttribute("target", "_blank");
+      title.setAttribute("rel", "noreferrer");
+      title.style.cursor = "pointer";
+    } else if (titleUrlAttr !== null || isNoteTarget) {
       title.removeAttribute("href");
       title.removeAttribute("target");
       title.removeAttribute("rel");

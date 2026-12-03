@@ -133,18 +133,18 @@ export class ProfilePool {
 
     if (validQueue.length === 0) return;
 
-    const fetchedProfiles = await Promise.all(
-      validQueue.map(({ pubkey }) => this.#fetchSingleProfile(pubkey, now))
-    );
-    
-    validQueue.forEach(({ index }, i) => {
-      if (index >= 0 && index < results.length) {
-        results[index] = fetchedProfiles[i];
-        if (pubkeys[index]) {
-          cacheManager.setProfile(pubkeys[index], fetchedProfiles[i]);
+    // Cache each profile as soon as it arrives so the list can show it right away.
+    await Promise.all(
+      validQueue.map(async ({ index, pubkey }) => {
+        const profile = await this.#fetchSingleProfile(pubkey, now);
+        if (index >= 0 && index < results.length) {
+          results[index] = profile;
+          if (pubkeys[index]) {
+            cacheManager.setProfile(pubkeys[index], profile);
+          }
         }
-      }
-    });
+      })
+    );
   }
 
   async #fetchSingleProfile(pubkey, now) {
