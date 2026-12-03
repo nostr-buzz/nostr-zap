@@ -7,7 +7,7 @@
   <meta name="description" content="Drop-in Nostr zap buttons for your website. Accept Lightning payments to your Nostr profile - no backend required." />
   <link rel="canonical" href="https://zap.nostr.buzz/" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#f7931a" />
+  <meta name="theme-color" content="#406ae4" />
 
   <!-- Open Graph / Social preview -->
   <meta property="og:site_name" content="nostr-zap" />
@@ -32,16 +32,20 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'Vazirmatn', 'system-ui', 'sans-serif'],
+            display: ['"Bricolage Grotesque"', 'Vazirmatn', 'Inter', 'system-ui', 'sans-serif'],
             mono: ['SF Mono', 'Menlo', 'monospace'],
           },
           colors: {
             brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              500: '#f7931a',
-              600: '#f57c00',
-              900: '#7a3b00',
+              50: '#eaf0f9',
+              100: '#dfe8f8',
+              200: '#cfddf7',
+              300: '#b8cdf5',
+              400: '#8fb0ff',
+              500: '#406ae4',
+              600: '#3458c9',
+              900: '#06132a',
             }
           }
         }
@@ -50,7 +54,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="./assets/favicon.ico" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
 
@@ -85,7 +89,7 @@
 </head>
 <body class="bg-gradient-to-b from-white via-slate-50 to-slate-100 text-slate-900 font-sans antialiased selection:bg-brand-100 selection:text-brand-900 overflow-x-hidden">
 
-  <!-- Mouse halo (Bitcoin orange) -->
+  <!-- Mouse halo (Royal) -->
   <div id="mouse-halo" aria-hidden="true"></div>
 
   <style>
@@ -100,12 +104,12 @@
       pointer-events: none;
       z-index: 0;
 
-      /* Bitcoin orange */
+      /* Royal */
       background: radial-gradient(
         circle at center,
-        rgba(247, 147, 26, 0.30) 0%,
-        rgba(247, 147, 26, 0.18) 25%,
-        rgba(247, 147, 26, 0.00) 68%
+        rgba(64, 106, 228, 0.30) 0%,
+        rgba(64, 106, 228, 0.18) 25%,
+        rgba(64, 106, 228, 0.00) 68%
       );
 
       filter: blur(26px);
@@ -141,7 +145,7 @@
   <!-- Hero -->
   <header class="pt-28 pb-8 sm:pt-32 sm:pb-10 px-6 relative z-10">
     <div class="max-w-3xl mx-auto text-center">
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900">
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] text-slate-900">
         Nostr zaps for your site.
       </h1>
       <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -164,7 +168,7 @@
 
 &lt;button
   data-npub="npub1..."
-  data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol"&gt;
+  data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om"&gt;
   ⚡️ Zap me
 &lt;/button&gt;</code></pre>
         <div class="p-5">
@@ -179,7 +183,7 @@
     <div class="max-w-6xl mx-auto">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-3xl font-bold tracking-tight text-slate-900">Live demo</h2>
+          <h2 class="font-display text-3xl font-bold tracking-tight text-slate-900">Live demo</h2>
           <p class="mt-1 text-slate-600">Click “Zap Me”.</p>
         </div>
         <div class="text-xs text-slate-500">WebLN / QR</div>
@@ -200,7 +204,7 @@
               <button
                 class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-white font-semibold px-4 py-3 text-sm sm:text-base shadow-lg shadow-slate-900/10 hover:bg-slate-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30"
                 data-npub="npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp"
-                data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol">
+                data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om">
                 <span class="text-base">⚡️</span>
                 <span>Zap Me</span>
               </button>
@@ -209,7 +213,7 @@
                 class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-600 text-white font-semibold px-4 py-3 text-sm sm:text-base shadow-lg shadow-brand-500/20 hover:bg-brand-500 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/35"
                 data-npub="npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp"
                 data-note-id="nevent1qvzqqqqqqypzqh6r920nndv07ye0czjv3tcs6sh0mytaspm0dzah7tu3a47576jpqqsdh64tahww6w58nj26qcur9wxjnzrgrf5mklfytw33m2mdyf05tessgaznd"
-                data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol">
+                data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om">
                 <span class="text-base">⚡️</span>
                 <span>Zap Event</span>
               </button>
@@ -218,17 +222,17 @@
                 class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-50 text-brand-900 border border-brand-200 font-semibold px-4 py-3 text-sm sm:text-base shadow-sm hover:bg-brand-100 hover:border-brand-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/35"
                 data-nzv-id="npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp"
                 data-zap-color-mode="true"
-                data-relay-urls="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol">
+                data-relay-urls="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om">
                 <span class="text-base">👀</span>
                 <span>View zaps</span>
               </button>
 
               <button
-                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-50 text-amber-900 border border-amber-200 font-semibold px-4 py-3 text-sm sm:text-base shadow-sm hover:bg-amber-100 hover:border-amber-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/40"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-50 text-brand-900 border border-brand-200 font-semibold px-4 py-3 text-sm sm:text-base shadow-sm hover:bg-brand-100 hover:border-brand-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/40"
                 data-nzv-id="nevent1qvzqqqqqqypzqh6r920nndv07ye0czjv3tcs6sh0mytaspm0dzah7tu3a47576jpqqsdh64tahww6w58nj26qcur9wxjnzrgrf5mklfytw33m2mdyf05tessgaznd"
                 data-title="Event"
                 data-zap-color-mode="true"
-                data-relay-urls="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol">
+                data-relay-urls="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om">
                 <span class="text-base">👀</span>
                 <span>View event zaps</span>
               </button>
@@ -279,7 +283,7 @@
     <div class="max-w-6xl mx-auto">
       <div class="flex items-end justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-2xl font-bold tracking-tight text-slate-900">Zapwall demo</h2>
+          <h2 class="font-display text-2xl font-bold tracking-tight text-slate-900">Zapwall demo</h2>
           <p class="mt-1 text-slate-600">Set a price per content, unlock after a successful zap.</p>
         </div>
       </div>
@@ -291,7 +295,7 @@
         data-title="Premium snippet"
         data-amount="21"
         data-npub="npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp"
-        data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol">
+        data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om">
 
         <div data-zapwall-content>
           <div class="text-sm text-slate-500">Locked content preview</div>

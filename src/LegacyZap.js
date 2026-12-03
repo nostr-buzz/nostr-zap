@@ -6,7 +6,9 @@ import {
   finalizeEvent,
 } from "nostr-tools";
 import { SimplePool } from "nostr-tools/pool";
-import { APP_CONFIG } from "./AppConfig.js";
+import { APP_CONFIG, mergeRelays } from "./AppConfig.js";
+import { ensureBrandFonts } from "./fonts.js";
+import dialogStyles from "./styles/zap-dialog.css";
 
 // ---------------------------------------------------------------------------
 // Storage (localStorage cache)
@@ -60,7 +62,7 @@ export const getProfileMetadata = async (authorId) => {
     if (ev) cachedProfileMetadata[authorId] = ev;
     return ev;
   } catch (_error) {
-    throw new Error("failed to fetch user profile :(");
+    throw new Error("This profile could not be loaded from the relays.");
   } finally {
     pool.close(relays);
   }
@@ -73,7 +75,7 @@ export const getZapEndpoint = async (profileMetadata) => {
   const zapEndpoint = await nip57.getZapEndpoint(profileMetadata);
 
   if (!zapEndpoint) {
-    throw new Error("failed to retrieve zap endpoint :(");
+    throw new Error("This profile has no Lightning address that accepts zaps.");
   }
 
   return zapEndpoint;
@@ -294,6 +296,80 @@ const getContrastingTextColor = (hex) => {
   return brightness < 128 ? "#fff" : "#000";
 };
 
+const escapeHtml = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
+  );
+
+const safeHttpUrl = (url) => {
+  if (!url || typeof url !== "string") return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.href
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+const formatSats = (sats) => Number(sats).toLocaleString("en-US");
+
+// Line icons, 1.6px stroke (sized and coloured by .nz-icon in zap-dialog.css).
+const ICON_PATHS = {
+  close: '<path d="M6 6l12 12M18 6L6 18" />',
+  bolt: '<path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z" />',
+  copy:
+    '<rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" />',
+  check: '<path d="M20 6L9 17l-5-5" />',
+  chevron: '<path d="M6 9l6 6 6-6" />',
+  alert: '<circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />',
+};
+
+const icon = (name) =>
+  `<svg class="nz-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
+
+const closeButtonHtml = `<button class="close-button" type="button" aria-label="Close">${icon("close")}</button>`;
+
+const buildHeaderHtml = ({ name, picture, idText }) => {
+  const displayName = (name || "").trim() || "Nostr user";
+  const initial = Array.from((name || "").trim())[0];
+  const pictureUrl = safeHttpUrl(picture);
+
+  return `
+      <div class="nz-avatar">
+        ${
+          initial
+            ? `<span aria-hidden="true">${escapeHtml(initial.toUpperCase())}</span>`
+            : icon("bolt")
+        }
+        ${
+          pictureUrl
+            ? `<img src="${escapeHtml(pictureUrl)}" alt="" width="72" height="72" referrerpolicy="no-referrer" />`
+            : ""
+        }
+      </div>
+      <p class="nz-eyebrow">Send a zap to</p>
+      <h2 class="nz-name" dir="auto">${escapeHtml(displayName)}</h2>
+      <p class="nz-id">${escapeHtml(idText)}</p>
+    `;
+};
+
+// If the profile picture fails to load, drop it so the initial underneath shows.
+const hydrateAvatar = (container) => {
+  container.querySelectorAll(".nz-avatar img").forEach((img) => {
+    img.addEventListener("error", () => img.remove(), { once: true });
+  });
+};
+
+const bindCloseButton = (dialog) => {
+  dialog.querySelector(".close-button")?.addEventListener("click", function () {
+    dialog.close();
+  });
+};
+
 const renderDialog = (htmlStrTemplate) => {
   const dialog = document.createElement("dialog");
 
@@ -301,7 +377,12 @@ const renderDialog = (htmlStrTemplate) => {
   dialog.innerHTML = htmlStrTemplate;
 
   // close dialog on backdrop click
-  dialog.addEventListener("click", function ({ clientX, clientY }) {
+  dialog.addEventListener("click", function (event) {
+    // Clicks on anything inside the dialog (including native <select> popups,
+    // which report coordinates outside the dialog) never count as backdrop clicks.
+    if (event.target !== dialog) return;
+
+    const { clientX, clientY } = event;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
 
     if (clientX === 0 && clientY === 0) {
@@ -338,8 +419,8 @@ const showSuccessAndClose = (dialog, message = "Payment successful") => {
             <path class="success-check" d="M20 6L9 17l-5-5" />
           </svg>
         </div>
-        <div class="success-title">${message}</div>
-        <div class="success-sub">Closing in 3 seconds…</div>
+        <div class="success-title">${escapeHtml(message)}</div>
+        <div class="success-sub">Closing in 3 seconds</div>
       </div>
     `;
 
@@ -367,6 +448,13 @@ const showSuccessAndClose = (dialog, message = "Payment successful") => {
   }
 };
 
+const ctaStyleAttr = (buttonColor) =>
+  buttonColor && /^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(buttonColor.trim())
+    ? `style="background-color: ${
+        buttonColor.trim().startsWith("#") ? buttonColor.trim() : `#${buttonColor.trim()}`
+      }; color: ${getContrastingTextColor(buttonColor.trim())}; box-shadow: none"`
+    : "";
+
 const renderInvoiceDialog = ({
   dialogHeader,
   invoice,
@@ -376,7 +464,7 @@ const renderInvoiceDialog = ({
 }) => {
   const cachedLightningUri = getCachedLightningUri();
   const options = [
-    { label: "Default Wallet", value: "lightning:" },
+    { label: "Default wallet", value: "lightning:" },
     { label: "Strike", value: "strike:lightning:" },
     { label: "Cash App", value: "https://cash.app/launch/lightning/" },
     { label: "Muun", value: "muun:" },
@@ -390,45 +478,53 @@ const renderInvoiceDialog = ({
     { label: "Blixt", value: "blixtwallet:lightning:" },
     { label: "River", value: "river://" },
   ];
+  const amountSats = Number(successDetail?.amountSats);
 
   const invoiceDialog = renderDialog(`
-        <button class="close-button" type="button" aria-label="Close">
-          <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 6L18 18" />
-            <path d="M18 6L6 18" />
-          </svg>
-        </button>
-        ${dialogHeader}
-        <div class="qrcode">
-          <div class="overlay">copied invoice to clipboard</div>
+        ${closeButtonHtml}
+        <div class="dialog-header-container nz-compact">${dialogHeader}</div>
+        ${
+          amountSats > 0
+            ? `<p class="nz-invoice-amount">${formatSats(amountSats)} <small>sats</small></p>`
+            : ""
+        }
+        <div class="nz-qr-panel">
+          <div class="qrcode" role="button" tabindex="0" aria-label="Copy invoice">
+            <div class="overlay" aria-hidden="true">${icon("check")}<span>Invoice copied</span></div>
+          </div>
+          <div class="nz-status" role="status">
+            <span class="nz-pulse" aria-hidden="true"></span>
+            <span>Waiting for payment</span>
+          </div>
         </div>
-        <p>click QR code to copy invoice</p>
-        <select name="lightning-wallet">
-          ${options
-            .map(
-              ({ label, value }) =>
-                `<option value="${value}" ${
-                  cachedLightningUri === value ? "selected" : ""
-                }>${label}</option>`
-            )
-            .join("")}
-        </select>
-        <button class="cta-button"
-          ${
-            buttonColor
-              ? `style="background-color: ${buttonColor}; color: ${getContrastingTextColor(
-                  buttonColor
-                )}"`
-              : ""
-          } 
-        >Open Wallet</button>
+        <div class="nz-invoice-actions">
+          <button class="nz-copy-button" type="button">${icon("copy")}<span>Copy invoice</span></button>
+          <div class="nz-select-wrap">
+            <select name="lightning-wallet" aria-label="Wallet">
+              ${options
+                .map(
+                  ({ label, value }) =>
+                    `<option value="${value}" ${
+                      cachedLightningUri === value ? "selected" : ""
+                    }>${label}</option>`
+                )
+                .join("")}
+            </select>
+            ${icon("chevron")}
+          </div>
+        </div>
+        <button class="cta-button nz-invoice-cta" type="button" ${ctaStyleAttr(buttonColor)}>Open wallet</button>
       `);
+
+  hydrateAvatar(invoiceDialog);
 
   const qrCodeEl = invoiceDialog.querySelector(".qrcode");
   const lightningWalletEl = invoiceDialog.querySelector(
     'select[name="lightning-wallet"]'
   );
   const ctaButtonEl = invoiceDialog.querySelector(".cta-button");
+  const copyButtonEl = invoiceDialog.querySelector(".nz-copy-button");
+  const copyLabelEl = copyButtonEl.querySelector("span");
   const overlayEl = qrCodeEl.querySelector(".overlay");
   const closePool = listenForZapReceipt({
     relays,
@@ -444,13 +540,44 @@ const renderInvoiceDialog = ({
   });
 
   // eslint-disable-next-line no-new
-  new QRCode(qrCodeEl, { text: invoice, quietZone: 10 });
-
-  qrCodeEl.addEventListener("click", function () {
-    navigator.clipboard.writeText(invoice);
-    overlayEl.classList.add("show");
-    setTimeout(() => overlayEl.classList.remove("show"), 2000);
+  new QRCode(qrCodeEl, {
+    text: invoice,
+    width: 240,
+    height: 240,
+    quietZone: 4,
+    colorDark: "#06132a",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M,
   });
+
+  let copiedTimer = null;
+  const copyInvoice = async () => {
+    try {
+      await navigator.clipboard.writeText(invoice);
+    } catch {
+      copyLabelEl.textContent = "Copy failed";
+      setTimeout(() => {
+        copyLabelEl.textContent = "Copy invoice";
+      }, 2000);
+      return;
+    }
+    overlayEl.classList.add("show");
+    copyLabelEl.textContent = "Copied";
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      overlayEl.classList.remove("show");
+      copyLabelEl.textContent = "Copy invoice";
+    }, 2000);
+  };
+
+  qrCodeEl.addEventListener("click", copyInvoice);
+  qrCodeEl.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      copyInvoice();
+    }
+  });
+  copyButtonEl.addEventListener("click", copyInvoice);
 
   ctaButtonEl.addEventListener("click", function () {
     cacheLightningUri(lightningWalletEl.value);
@@ -458,45 +585,53 @@ const renderInvoiceDialog = ({
   });
 
   invoiceDialog.addEventListener("close", function () {
+    clearTimeout(copiedTimer);
     closePool();
     invoiceDialog.remove();
   });
 
-  invoiceDialog
-    .querySelector(".close-button")
-    .addEventListener("click", function () {
-      invoiceDialog.close();
-    });
+  bindCloseButton(invoiceDialog);
 
   return invoiceDialog;
 };
 
-const renderErrorDialog = (message, npub) => {
+const renderErrorDialog = (error, npub) => {
+  const message =
+    (error && typeof error === "object" && error.message) ||
+    (typeof error === "string" && error) ||
+    "Something went wrong. Please try again.";
+
   const errorDialog = renderDialog(`
-    <button class="close-button" type="button" aria-label="Close">
-      <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M6 6L18 18" />
-        <path d="M18 6L6 18" />
-      </svg>
-    </button>
-    <p class="error-message">${message}</p>
-    <a href="https://nosta.me/${npub}" target="_blank" rel="noreferrer">
-      <button class="cta-button">View Nostr Profile</button>
-    </a>
+    ${closeButtonHtml}
+    <div class="nz-state-icon" aria-hidden="true">${icon("alert")}</div>
+    <h2 class="nz-state-title">This zap could not be sent</h2>
+    <p class="error-message" role="alert">${escapeHtml(message)}</p>
+    <a class="cta-button" href="https://nosta.me/${encodeURIComponent(
+      npub || ""
+    )}" target="_blank" rel="noreferrer noopener">View Nostr profile</a>
   `);
 
   errorDialog.addEventListener("close", function () {
     errorDialog.remove();
   });
 
-  errorDialog
-    .querySelector(".close-button")
-    .addEventListener("click", function () {
-      errorDialog.close();
-    });
+  bindCloseButton(errorDialog);
 
   return errorDialog;
 };
+
+const PRESET_AMOUNTS = [
+  { value: 21, label: "21" },
+  { value: 69, label: "69" },
+  { value: 210, label: "210" },
+  { value: 420, label: "420" },
+  { value: 1337, label: "1,337" },
+  { value: 5000, label: "5k" },
+  { value: 10000, label: "10k" },
+  { value: 21000, label: "21k" },
+  { value: 100000, label: "100k" },
+  { value: 1000000, label: "1M" },
+];
 
 const renderAmountDialog = async ({
   npub,
@@ -513,84 +648,59 @@ const renderAmountDialog = async ({
   const truncateNip19Entity = (hex) =>
     `${hex.substring(0, 12)}...${hex.substring(hex.length - 12)}`;
 
-  const normalizeRelayUrl = (u) => (u || "").trim().replace(/\/+$/, "");
+  // Relays named on the button come first; the app's default relays are always included.
   const normalizedRelays = relays
-    ? relays
-        .split(",")
-        .map(normalizeRelayUrl)
-        .filter(Boolean)
+    ? mergeRelays(relays.split(","))
     : (Array.isArray(APP_CONFIG?.PROFILE_CONFIG?.RELAYS)
         ? APP_CONFIG.PROFILE_CONFIG.RELAYS
         : []);
 
   const authorId = decodeNpub(npub);
   const metadataPromise = getProfileMetadata(authorId);
-  const nostrichAvatar =
-    "https://pbs.twimg.com/profile_images/1604195803748306944/LxHDoJ7P_400x400.jpg";
 
   const getDialogHeader = async () => {
     const meta = await metadataPromise;
+    if (!meta) {
+      throw new Error("This profile was not found on the relays.");
+    }
     const { picture, display_name, name } = extractProfileMetadataContent(meta);
-    const userAvatar = picture || nostrichAvatar;
 
-    return `
-      <h2>${display_name || name}</h2>
-        <img
-          src="${userAvatar}"
-          width="80"
-          height="80"
-          alt="nostr user avatar"
-        />
-      <p>${
-        nip19Target
-          ? truncateNip19Entity(nip19Target)
-          : truncateNip19Entity(npub)
-      }</p>
-    `;
+    return buildHeaderHtml({
+      name: display_name || name,
+      picture,
+      idText: truncateNip19Entity(nip19Target || npub),
+    });
   };
 
   const amountDialog = renderDialog(`
-      <button class="close-button" type="button" aria-label="Close">
-        <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6 6L18 18" />
-          <path d="M18 6L6 18" />
-        </svg>
-      </button>
+      ${closeButtonHtml}
       <div class="dialog-header-container">
-        <h2 class="skeleton-placeholder"></h2>
-          <img
-            src="${nostrichAvatar}"
-            width="80"
-            height="80"
-            alt="placeholder avatar"
-          />
-        <p class="skeleton-placeholder"></p>
+        <div class="nz-avatar skeleton-placeholder"></div>
+        <div class="nz-name skeleton-placeholder"></div>
+        <div class="nz-id skeleton-placeholder"></div>
       </div>
-      <div class="preset-zap-options-container">
-        <button data-value="21">🌱 21</button>
-        <button data-value="69">😎 69</button>
-        <button data-value="210">✨ 210 </button>
-        <button data-value="420">🔥 420</button>
-        <button data-value="1337">🚀 1337</button>
-        <button data-value="5000">💎 5k</button>
-        <button data-value="10000">🐋 10k</button>
-        <button data-value="21000">🏆 21k</button>
-        <button data-value="1000000">👑 1M</button>
-      </div>
-      <form>
-        <input name="amount" type="number" placeholder="amount in sats" required />
-        <input name="comment" placeholder="optional comment" />
+      <form novalidate>
+        <div class="nz-amount-panel">
+          <span class="nz-label">Amount</span>
+          <div class="nz-amount-row">
+            <input name="amount" type="number" inputmode="numeric" min="1" step="1"
+              placeholder="0" aria-label="Amount in sats" autocomplete="off" required />
+            <span class="nz-unit" aria-hidden="true">sats</span>
+          </div>
+          <div class="preset-zap-options-container" role="group" aria-label="Quick amounts">
+            ${PRESET_AMOUNTS.map(
+              ({ value, label }) =>
+                `<button type="button" data-value="${value}" aria-pressed="false" aria-label="${formatSats(
+                  value
+                )} sats">${label}</button>`
+            ).join("")}
+          </div>
+        </div>
+        <input name="comment" dir="auto" maxlength="280" autocomplete="off"
+          placeholder="Add a comment (optional)" aria-label="Comment (optional)" />
         <div class="form-actions">
           <button class="cancel-button" type="button">Cancel</button>
-          <button class="cta-button" 
-            ${
-              buttonColor
-                ? `style="background-color: ${buttonColor}; color: ${getContrastingTextColor(
-                    buttonColor
-                  )}"`
-                : ""
-            } 
-            type="submit" disabled>Zap</button>
+          <button class="cta-button" ${ctaStyleAttr(buttonColor)} type="submit" disabled></button>
         </div>
       </form>
     `);
@@ -598,8 +708,10 @@ const renderAmountDialog = async ({
   const presetButtonsContainer = amountDialog.querySelector(
     ".preset-zap-options-container"
   );
+  const presetButtons = Array.from(presetButtonsContainer.querySelectorAll("button"));
   const form = amountDialog.querySelector("form");
   const amountInput = amountDialog.querySelector('input[name="amount"]');
+  const amountLabel = amountDialog.querySelector(".nz-label");
   const commentInput = amountDialog.querySelector('input[name="comment"]');
   const zapButtton = amountDialog.querySelector('button[type="submit"]');
   const cancelButton = amountDialog.querySelector('.cancel-button');
@@ -613,80 +725,109 @@ const renderAmountDialog = async ({
     errorDialog.showModal();
   };
 
-  getDialogHeader()
-    .then((htmlString) => {
-      dialogHeaderContainer.innerHTML = htmlString;
-      zapButtton.disabled = false;
-    })
-    .catch(handleError);
+  let isProfileReady = false;
 
+  const getAmountSats = () => {
+    const value = Number(amountInput.value);
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  };
+
+  const renderZapButton = () => {
+    const sats = getAmountSats();
+    zapButtton.innerHTML = `${icon("bolt")}<span>${
+      sats > 0 ? `Zap ${formatSats(sats)} sats` : "Zap"
+    }</span>`;
+  };
+  const syncPresetButtons = () => {
+    const current = String(getAmountSats());
+    presetButtons.forEach((button) => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.getAttribute("data-value") === current)
+      );
+    });
+  };
   const setZapButtonToLoadingState = () => {
     zapButtton.disabled = true;
-    zapButtton.innerHTML = `<div class="spinner">Loading</div>`;
+    zapButtton.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Creating invoice</span>`;
   };
   const setZapButtonToDefaultState = () => {
-    zapButtton.disabled = false;
-    zapButtton.innerHTML = "Zap";
+    zapButtton.disabled = !isProfileReady;
+    renderZapButton();
   };
   const setAmountValue = (value) => {
     amountInput.value = value;
+    renderZapButton();
+    syncPresetButtons();
   };
+
+  renderZapButton();
+
+  getDialogHeader()
+    .then((htmlString) => {
+      dialogHeaderContainer.innerHTML = htmlString;
+      hydrateAvatar(dialogHeaderContainer);
+      isProfileReady = true;
+      zapButtton.disabled = false;
+    })
+    .catch(handleError);
 
   // Optional fixed amount mode (used by zapwalls / paywalled content)
   const parsedFixedSats = Number(fixedAmountSats);
   const isFixedAmount =
     !!fixedAmount && Number.isFinite(parsedFixedSats) && parsedFixedSats > 0;
-  if (isFixedAmount) {
-    try {
-      presetButtonsContainer.style.display = "none";
-    } catch {
-      // ignore
-    }
-    setAmountValue(String(parsedFixedSats));
+  const applyFixedAmount = () => {
+    if (!isFixedAmount) return;
+    presetButtonsContainer.style.display = "none";
+    amountLabel.textContent = "Price";
     amountInput.readOnly = true;
     amountInput.setAttribute("aria-readonly", "true");
-    amountInput.setAttribute("inputmode", "numeric");
+    setAmountValue(String(parsedFixedSats));
+  };
+  applyFixedAmount();
 
-    // Small hint above the form
-    try {
-      form.insertAdjacentHTML(
-        "afterbegin",
-        `<div class="fixed-amount-note">Price: <strong>${parsedFixedSats}</strong> sats</div>`
-      );
-    } catch {
-      // ignore
-    }
-  }
-
-  amountDialog.addEventListener("close", function () {
-    setZapButtonToDefaultState();
-    form.reset();
+  amountInput.addEventListener("input", function () {
+    renderZapButton();
+    syncPresetButtons();
   });
 
-  amountDialog
-    .querySelector(".close-button")
-    .addEventListener("click", function () {
-      amountDialog.close();
-    });
+  amountDialog.addEventListener("close", function () {
+    form.reset();
+    setZapButtonToDefaultState();
+    syncPresetButtons();
+    // form.reset() also clears a fixed price; put it back for the next open.
+    applyFixedAmount();
+  });
+
+  bindCloseButton(amountDialog);
 
   cancelButton?.addEventListener("click", function () {
     amountDialog.close();
   });
 
   presetButtonsContainer.addEventListener("click", function (event) {
-    if (event.target.matches("button")) {
-      setAmountValue(event.target.getAttribute("data-value"));
+    const button = event.target.closest("button");
+    if (button) {
+      setAmountValue(button.getAttribute("data-value"));
       amountInput.focus();
     }
   });
 
   const zapEndpoint = metadataPromise.then(getZapEndpoint);
+  // Failures are reported when the form is submitted; avoid an unhandled rejection before that.
+  zapEndpoint.catch(() => {});
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    const amountSats = getAmountSats();
+    if (amountSats <= 0) {
+      amountInput.focus();
+      return;
+    }
+
     setZapButtonToLoadingState();
 
-    const amountSats = Number(amountInput.value);
     const amount = amountSats * 1000;
     const comment = commentInput.value;
 
@@ -801,6 +942,8 @@ export const init = async ({
       });
     }
 
+    // Calls made through the JS API skip the button click handler that sets the theme.
+    applySystemThemeIfUnset();
     amountDialog.showModal();
 
     if (!window.matchMedia("(max-height: 932px)").matches) {
@@ -921,481 +1064,35 @@ export const initTargets = (selector) => {
   document.querySelectorAll(selector || "[data-npub]").forEach(initTarget);
 };
 
+const applySystemThemeIfUnset = () => {
+  if (!legacyHost) return;
+  if (
+    legacyHost.classList.contains("theme-light") ||
+    legacyHost.classList.contains("theme-dark")
+  ) {
+    return;
+  }
+  const prefersDark =
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  legacyHost.classList.add(prefersDark ? "theme-dark" : "theme-light");
+};
+
 export const injectCSS = () => {
   if (typeof document === "undefined") return;
   if (shadow) return; // already injected
 
   const styleElement = document.createElement("style");
-
-  styleElement.innerHTML = `
-      :host {
-        --nz-dialog-bg: #ffffff;
-        --nz-text: #000000;
-        --nz-muted: rgba(0, 0, 0, 0.7);
-        --nz-border: rgb(226, 232, 240);
-        --nz-hover: #edf2f7;
-        --nz-input-bg: #f7fafc;
-        --nz-backdrop: rgba(0, 0, 0, 0.35);
-        --nz-surface: rgba(255, 255, 255, 0.85);
-        --nz-surface-strong: rgba(255, 255, 255, 0.95);
-        --nz-skeleton-bg: #e8e8e8;
-        --nz-icon-stroke: #555;
-        --nz-focus-ring: rgba(0, 0, 0, 0.12);
-        --nz-success-title: #111;
-        --nz-success-sub: #555;
-      }
-
-      :host(.theme-dark) {
-        --nz-dialog-bg: #0b0f14;
-        --nz-text: #f3f4f6;
-        --nz-muted: rgba(243, 244, 246, 0.72);
-        --nz-border: rgba(255, 255, 255, 0.12);
-        --nz-hover: rgba(255, 255, 255, 0.06);
-        --nz-input-bg: rgba(255, 255, 255, 0.06);
-        --nz-backdrop: rgba(0, 0, 0, 0.55);
-        --nz-surface: rgba(17, 24, 39, 0.78);
-        --nz-surface-strong: rgba(17, 24, 39, 0.92);
-        --nz-skeleton-bg: rgba(255, 255, 255, 0.08);
-        --nz-icon-stroke: rgba(243, 244, 246, 0.82);
-        --nz-focus-ring: rgba(255, 255, 255, 0.18);
-        --nz-success-title: #f3f4f6;
-        --nz-success-sub: rgba(243, 244, 246, 0.72);
-      }
-
-      /* Default to system preference unless explicitly forced to light */
-      @media (prefers-color-scheme: dark) {
-        :host:not(.theme-light) {
-          --nz-dialog-bg: #0b0f14;
-          --nz-text: #f3f4f6;
-          --nz-muted: rgba(243, 244, 246, 0.72);
-          --nz-border: rgba(255, 255, 255, 0.12);
-          --nz-hover: rgba(255, 255, 255, 0.06);
-          --nz-input-bg: rgba(255, 255, 255, 0.06);
-          --nz-backdrop: rgba(0, 0, 0, 0.55);
-          --nz-surface: rgba(17, 24, 39, 0.78);
-          --nz-surface-strong: rgba(17, 24, 39, 0.92);
-          --nz-skeleton-bg: rgba(255, 255, 255, 0.08);
-          --nz-icon-stroke: rgba(243, 244, 246, 0.82);
-          --nz-focus-ring: rgba(255, 255, 255, 0.18);
-          --nz-success-title: #f3f4f6;
-          --nz-success-sub: rgba(243, 244, 246, 0.72);
-        }
-      }
-
-      .nostr-zap-dialog {
-        width: 360px;
-        max-width: calc(100vw - 24px);
-        margin: 0;
-        box-sizing: content-box;
-        border: none;
-        border-radius: 10px;
-        padding: 22px;
-        text-align: center;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-          Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-        background-color: var(--nz-dialog-bg);
-        color: var(--nz-text);
-        /* Keep the modal in the viewport (no scroll-to-top needed). */
-        position: fixed;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        max-height: calc(100dvh - 24px);
-        overflow: auto;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
-      }
-
-      .nostr-zap-dialog::backdrop {
-        background: var(--nz-backdrop);
-        backdrop-filter: blur(2px);
-      }
-      .nostr-zap-dialog[open],
-      .nostr-zap-dialog form {
-        display: block;
-        max-width: fit-content;
-      }
-      .nostr-zap-dialog form {
-        padding: 0;
-        width: 100%;
-      }
-      .nostr-zap-dialog img {
-        display: inline;
-        border-radius: 50%;
-      }
-      .nostr-zap-dialog h2 {
-        font-size: 1.5em;
-        font-weight: bold;
-        color: var(--nz-text);
-      }
-      .nostr-zap-dialog p {
-        font-size: 1em;
-        font-weight: normal;
-        color: var(--nz-muted);
-      }
-      .nostr-zap-dialog h2,
-      .nostr-zap-dialog p,
-      .nostr-zap-dialog .skeleton-placeholder {
-        margin: 4px;
-        word-wrap: break-word;
-      }
-      .nostr-zap-dialog button {
-        background-color: inherit;
-        padding: 12px 0;
-        border-radius: 5px;
-        border: none;
-        font-size: 16px;
-        cursor: pointer;
-        border: 1px solid var(--nz-border);
-        width: 100px;
-        max-width: 100px;
-        max-height: 52px;
-        white-space: nowrap;
-        color: var(--nz-text);
-        box-sizing: border-box;
-      }
-      .nostr-zap-dialog button:hover {
-        background-color: var(--nz-hover);
-      }
-      .nostr-zap-dialog button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      .nostr-zap-dialog .cta-button {
-        background-color: #7f00ff;
-        color: #fff;
-        width: 100%;
-        max-width: 100%;
-        margin-top: 16px;
-      }
-      .nostr-zap-dialog .cta-button:hover {
-        background-color: indigo;
-      }
-
-      .nostr-zap-dialog .form-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 12px;
-      }
-
-      .nostr-zap-dialog .form-actions button {
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-      }
-
-      .nostr-zap-dialog .form-actions .cta-button {
-        margin-top: 0;
-      }
-
-      .nostr-zap-dialog .cancel-button {
-        background: var(--nz-surface);
-      }
-
-      @media only screen and (max-width: 360px) {
-        .nostr-zap-dialog .form-actions {
-          grid-template-columns: 1fr;
-        }
-      }
-      .nostr-zap-dialog .close-button {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 36px;
-        height: 36px;
-        border: 1px solid var(--nz-border);
-        border-radius: 999px;
-        background: var(--nz-surface);
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      .nostr-zap-dialog .close-button:hover {
-        background-color: var(--nz-hover);
-      }
-
-      .nostr-zap-dialog .close-button:active {
-        transform: translateY(0.5px);
-      }
-
-      .nostr-zap-dialog .close-button:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 3px var(--nz-focus-ring);
-      }
-
-      .nostr-zap-dialog .close-button .close-icon {
-        width: 18px;
-        height: 18px;
-      }
-
-      .nostr-zap-dialog .close-button .close-icon path {
-        stroke: var(--nz-icon-stroke);
-        stroke-width: 2.25;
-        stroke-linecap: round;
-      }
-      .nostr-zap-dialog .preset-zap-options-container {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-        margin: 18px 0 10px 0;
-        height: auto;
-      }
-
-      /* Make preset buttons fluid so the grid never breaks */
-      .nostr-zap-dialog .preset-zap-options-container button {
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-      }
-
-      /* Comfortable tap targets */
-      .nostr-zap-dialog .preset-zap-options-container button {
-        height: 44px;
-        padding: 10px 0;
-      }
-      .nostr-zap-dialog input {
-        padding: 12px;
-        border-radius: 5px;
-        border: none;
-        font-size: 16px;
-        width: 100%;
-        max-width: 100%;
-        background-color: var(--nz-input-bg);
-        color: var(--nz-text);
-        box-shadow: none;
-        box-sizing: border-box;
-        margin-bottom: 16px;
-        border: 1px solid var(--nz-border);
-      }
-      .nostr-zap-dialog .spinner {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-      }
-      .nostr-zap-dialog .spinner:after {
-        content: " ";
-        display: block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        border: 4px solid #fff;
-        border-color: #fff transparent #fff transparent;
-        animation: nostr-zap-dialog-spinner 1.2s linear infinite;
-        margin-left: 8px;
-      }
-      .nostr-zap-dialog .error-message {
-        text-align: left;
-        color: red;
-        margin-top: 8px;
-      }
-      .nostr-zap-dialog .qrcode {
-        position: relative;
-        display: inline-block;
-        margin-top: 24px;
-      }
-      .nostr-zap-dialog .qrcode .overlay {
-        position: absolute;
-        color: white;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(127, 17, 224, 0.8);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        opacity: 0;
-      }
-      .nostr-zap-dialog .qrcode .overlay.show {
-        opacity: 1;
-      }
-
-      /* Payment success overlay */
-      .nostr-zap-dialog .success-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 18px;
-        background: var(--nz-surface);
-        backdrop-filter: blur(4px);
-        opacity: 0;
-        transform: scale(0.98);
-        transition: opacity 180ms ease, transform 180ms ease;
-      }
-
-      .nostr-zap-dialog .success-overlay.show {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      .nostr-zap-dialog .success-card {
-        width: 100%;
-        max-width: 320px;
-        border: 1px solid var(--nz-border);
-        border-radius: 14px;
-        background: var(--nz-surface-strong);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-        padding: 18px 16px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .nostr-zap-dialog .success-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 999px;
-        background: rgba(34, 197, 94, 0.12);
-        border: 1px solid rgba(34, 197, 94, 0.25);
-        display: grid;
-        place-items: center;
-        animation: success-pop 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      }
-
-      .nostr-zap-dialog .success-icon svg {
-        width: 30px;
-        height: 30px;
-      }
-
-      .nostr-zap-dialog .success-check {
-        fill: none;
-        stroke: #16a34a;
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-dasharray: 40;
-        stroke-dashoffset: 40;
-        animation: success-draw 700ms 120ms ease forwards;
-      }
-
-      .nostr-zap-dialog .success-title {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--nz-success-title);
-      }
-
-      .nostr-zap-dialog .success-sub {
-        font-size: 0.9rem;
-        color: var(--nz-success-sub);
-      }
-
-      @keyframes success-pop {
-        0% { transform: scale(0.86); opacity: 0.2; }
-        60% { transform: scale(1.06); opacity: 1; }
-        100% { transform: scale(1); }
-      }
-
-      @keyframes success-draw {
-        to { stroke-dashoffset: 0; }
-      }
-      @keyframes nostr-zap-dialog-spinner {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-      @keyframes nostr-zap-dialog-skeleton-pulse {
-        0% {
-          opacity: 0.6;
-        }
-        50% {
-          opacity: 0.8;
-        }
-        100% {
-          opacity: 0.6;
-        }
-      }
-      .nostr-zap-dialog .skeleton-placeholder {
-        animation-name: nostr-zap-dialog-skeleton-pulse;
-        animation-duration: 1.5s;
-        animation-iteration-count: infinite;
-        animation-timing-function: ease-in-out;
-        background-color: var(--nz-skeleton-bg);
-        border-radius: 4px;
-        margin: 4px auto;
-      }
-      .nostr-zap-dialog p.skeleton-placeholder {
-        height: 20px;
-        width: 200px;
-      }
-      .nostr-zap-dialog h2.skeleton-placeholder {
-        height: 28px;
-        width: 300px;
-      }
-      .nostr-zap-dialog select[name="lightning-wallet"] {
-        appearance: none;
-        background-color: var(--nz-dialog-bg);
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%232D3748" width="24" height="24" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg>');
-        background-repeat: no-repeat;
-        background-position: right 0.7rem center;
-        background-size: 16px;
-        border: 1px solid var(--nz-border);
-        padding: 0.5rem 1rem;
-        font-size: 1rem;
-        border-radius: 0.25rem;
-        width: 100%;
-        margin-top: 24px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-        cursor: pointer;
-        color: var(--nz-text);
-      }
-
-      :host(.theme-dark) .nostr-zap-dialog select[name="lightning-wallet"] {
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%23E5E7EB" width="24" height="24" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg>');
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :host:not(.theme-light) .nostr-zap-dialog select[name="lightning-wallet"] {
-          background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%23E5E7EB" width="24" height="24" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg>');
-        }
-      }
-      .nostr-zap-dialog select[name="lightning-wallet"]:focus {
-        outline: none;
-        border-color: #4FD1C5;
-        box-shadow: 0 0 0 2px #4FD1C5;
-      }
-
-      .nostr-zap-dialog .fixed-amount-note {
-        margin: 10px 0 6px;
-        font-size: 13px;
-        opacity: 0.9;
-      }
-      @media only screen and (max-width: 480px) {
-        .nostr-zap-dialog {
-          padding: 18px;
-        }
-
-        /* On small screens keep a clean grid */
-        .nostr-zap-dialog .preset-zap-options-container {
-          gap: 8px;
-        }
-      }
-      @media only screen and (max-width: 413px) {
-        .nostr-zap-dialog {
-          width: calc(100vw - 18px);
-        }
-
-        /* Very narrow screens: 2 columns so labels never collide */
-        .nostr-zap-dialog .preset-zap-options-container {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-  `;
+  styleElement.textContent = String(dialogStyles);
 
   const host = document.createElement("div");
   document.body.appendChild(host);
   legacyHost = host;
   shadow = host.attachShadow({ mode: "open" });
   shadow.appendChild(styleElement);
+
+  ensureBrandFonts();
 };
 
 export const autoInitializeZapButtons = () => {

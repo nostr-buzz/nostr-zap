@@ -3,6 +3,7 @@ import { ZapListUI } from "./ui/ZapListUI.js";
 import { DialogComponents } from "./DialogComponents.js";
 import { APP_CONFIG } from "./AppConfig.js";
 import styles from "./styles/styles.css";
+import { ensureBrandFonts } from "./fonts.js";
 import { escapeHTML, formatIdentifier, safeNip19Decode, sanitizeImageUrl, getProfileDisplayName } from "./utils.js";  // isValidCount removed
 import { cacheManager } from "./CacheManager.js";
 import { subscriptionManager } from "./ZapManager.js"; // Import subscription manager
@@ -91,6 +92,7 @@ class NostrZapViewDialog extends HTMLElement {
     const styleSheet = document.createElement("style");
     styleSheet.textContent = styles;
     this.shadowRoot.appendChild(styleSheet);
+    ensureBrandFonts();
 
     // Initialize UI components
     this.profileUI = new ProfileUI();
@@ -460,7 +462,7 @@ class NostrZapViewDialog extends HTMLElement {
       title.style.cursor = "default";
     } else {
       if (identifier) {
-        title.href = `https://njump.me/${identifier}`;
+        title.href = `https://nostr.buzz/${identifier}`;
         title.setAttribute("target", "_blank");
         title.setAttribute("rel", "noreferrer");
         title.style.cursor = "pointer";

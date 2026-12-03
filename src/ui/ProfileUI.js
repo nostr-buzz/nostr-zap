@@ -102,7 +102,7 @@ export class ProfileUI {
         if (pubkey) {
           const nprofile = encodeNprofile(pubkey);
           const link = Object.assign(document.createElement("a"), {
-            href: `https://njump.me/${nprofile}`,
+            href: `https://nostr.buzz/${nprofile}`,
             target: "_blank",
             rel: "noopener noreferrer",
           });

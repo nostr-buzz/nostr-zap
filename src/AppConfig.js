@@ -1,8 +1,35 @@
 import { decode as decodeBolt11 } from "light-bolt11-decoder";
 import * as NostrTools from "nostr-tools";
 
+// Relays the app always uses: zap requests name them, zap receipts are read
+// from them, and profiles are looked up on them. Relays set on a button
+// (data-relays / data-relay-urls) are used in addition to these.
+export const DEFAULT_RELAYS = [
+  "wss://relay.ditto.pub",
+  "wss://nos.lol",
+  "wss://relay.sbc.om",
+];
+
+const normalizeRelayUrl = (url) =>
+  typeof url === "string" ? url.trim().replace(/\/+$/, "") : "";
+
+// Returns the given relays followed by the default relays, without duplicates.
+export const mergeRelays = (relays) => {
+  const seen = new Set();
+  const merged = [];
+  for (const url of [...(Array.isArray(relays) ? relays : []), ...DEFAULT_RELAYS]) {
+    const normalized = normalizeRelayUrl(url);
+    const key = normalized.toLowerCase();
+    if (!normalized || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(normalized);
+  }
+  return merged;
+};
+
 // Aggregate application settings
 export const APP_CONFIG = {
+  DEFAULT_RELAYS,
   LIBRARIES: {
     decodeBolt11,
     NostrTools,
@@ -68,9 +95,9 @@ export const APP_CONFIG = {
     BATCH_SIZE: 20,
     BATCH_DELAY: 100,
     RELAYS: [
+      ...DEFAULT_RELAYS,
       "wss://relay.damus.io",
       "wss://relay.primal.net",
-      "wss://nos.lol",
       "wss://nostr-pub.wellorder.net",
       "wss://relay.snort.social",
       "wss://relay.angor.io",
@@ -145,7 +172,7 @@ export class ViewerConfig {
     const colorMode = ViewerConfig.determineColorMode(button);
     return new ViewerConfig(
       button.getAttribute("data-nzv-id"),
-      button.getAttribute("data-relay-urls").split(","),
+      mergeRelays((button.getAttribute("data-relay-urls") || "").split(",")),
       colorMode
     );
   }

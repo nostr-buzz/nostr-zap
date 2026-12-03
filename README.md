@@ -24,7 +24,7 @@ Then add a “View zaps” button:
 ```html
 <button
   data-nzv-id="npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp"
-  data-relay-urls="wss://relay.nostr.band,wss://relay.damus.io,wss://nos.lol"
+  data-relay-urls="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om"
   data-title=""
   data-zap-color-mode="true">
   View zaps
@@ -36,7 +36,7 @@ You can also target an event via `nevent`:
 ```html
 <button
   data-nzv-id="nevent1qvzqqqqqqypzqh6r920nndv07ye0czjv3tcs6sh0mytaspm0dzah7tu3a47576jpqqsdh64tahww6w58nj26qcur9wxjnzrgrf5mklfytw33m2mdyf05tessgaznd"
-  data-relay-urls="wss://relay.nostr.band,wss://relay.damus.io,wss://nos.lol"
+  data-relay-urls="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om"
   data-title=""
   data-zap-color-mode="true">
   View zaps (event)
@@ -58,7 +58,7 @@ Example:
   data-title="Premium post"
   data-amount="21"
   data-npub="npub1..."
-  data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol"
+  data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om"
   data-note-id="nevent1...">
 
   <div data-zapwall-content>
@@ -97,7 +97,7 @@ It outputs a JSON payload plus a 32-byte key (hex). You must deliver the key to 
   data-title="Premium post"
   data-amount="21"
   data-npub="npub1..."
-  data-relays="wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol"
+  data-relays="wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om"
   data-zapwall-key-label="Enter your key">
 
   <div data-zapwall-content></div>
@@ -127,7 +127,7 @@ On page load, the library auto-wires any `button[data-nzv-id]` and opens a dialo
 These are read from the clicked button:
 
 - `data-nzv-id` (**required**): Nostr identifier (`npub`, `nprofile`, `note`, `nevent`, `naddr`).
-- `data-relay-urls` (**required**): Comma-separated relay URLs to fetch data from.
+- `data-relay-urls` (optional): Comma-separated relay URLs to fetch data from, used in addition to the default relays.
 - `data-title` (optional): Custom dialog title. If empty/missing, the identifier is used.
 - `data-zap-color-mode` (optional): `"true"` or `"false"`. If missing, defaults to the library’s configured default.
 
@@ -144,6 +144,24 @@ Common attributes used by older embeds include:
 - `data-note-id` (optional)
 - `data-relays` (optional, comma-separated)
 
+### Default relays
+
+These relays are always used, in addition to any set with `data-relays` or
+`data-relay-urls` (both attributes are optional):
+
+- `wss://relay.ditto.pub`
+- `wss://nos.lol`
+- `wss://relay.sbc.om`
+
+The list lives in `DEFAULT_RELAYS` in `src/AppConfig.js`.
+
+### Look and fonts
+
+The dialogs follow the SBC brand (https://sbc.om/brand/): Bricolage Grotesque for
+headings, Inter for text and Vazirmatn for Arabic and Persian. The fonts are loaded
+from Google Fonts with one stylesheet link added to the page. To skip that request,
+set `<html data-nostr-zap-fonts="off">`; the dialogs then use the system font.
+
 ### Programmatic legacy API
 
 When loaded via a script tag, use the browser global:
@@ -155,7 +173,7 @@ When loaded via a script tag, use the browser global:
 // Convenience helpers:
 await window.nostrZap.zapInit({
   npub: "npub1tapj48eekk8lzvhupfxg4ugdgthaj97cqahk3wml97g76l20dfqspmpjyp",
-  relays: "wss://relay.damus.io,wss://nos.lol",
+  relays: "wss://relay.ditto.pub,wss://relay.sbc.om",
 });
 
 window.nostrZap.zapInitTargets();

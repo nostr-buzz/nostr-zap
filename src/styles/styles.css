@@ -1,79 +1,56 @@
-/* styles.css */
+/* styles.css — zap viewer dialog. Styled after the SBC brand (see tokens.css). */
+@import url("./tokens.css");
 @import url("./colors.css");
 
 :host {
-  --main-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  --main-text: Black;
-  --pubkey-text: #888;
-  --custom-title-text: #555;
-  --name-text: #444;
-  --dialog-bg: #ffffff;
-  --hover-bg: #edf2f7;
-  --border: #ddd;
-  --surface: rgba(255, 255, 255, 0.85);
-  --focus-ring: rgba(0, 0, 0, 0.12);
-  --skeleton: #fdfdfd;
-  --skeleton2: #e2e5ec;
-  --new-mark: #22c55e;
+  /* Zap amount tiers: one blue scale, from Tint up to Navy. */
+  --zap-100: #dfe8f8;
+  --zap-200: #cfddf7;
+  --zap-500: #b8cdf5;
+  --zap-1k: #406ae4;
+  --zap-2k: #2f54c4;
+  --zap-5k: #1e3a8a;
+  --zap-10k: #06132a;
 
-  /* Zap Amount Colors */
-  --zap-100: #1565c0;
-  --zap-200: #00b8d4;
-  --zap-500: #00bfa5;
-  --zap-1k: #ffb300;
-  --zap-2k: #e65100;
-  --zap-5k: #c2185b;
-  --zap-10k: #d00000;
+  /* Comment area under each tier */
+  --zap-100-light: #eaf0f9;
+  --zap-200-light: #dce7fa;
+  --zap-500-light: #c9daf8;
+  --zap-1k-light: #3a60d2;
+  --zap-2k-light: #2a4bb0;
+  --zap-5k-light: #1a3279;
+  --zap-10k-light: #0d2040;
 
-  /* Light Variants */
-  --zap-100-light: #1e88e5;
-  --zap-200-light: #00e5ff;
-  --zap-500-light: #1de9b6;
-  --zap-1k-light: #ffca28;
-  --zap-2k-light: #f57c00;
-  --zap-5k-light: #e91e63;
-  --zap-10k-light: #e62117;
-
-  /* Text Colors */
+  /* Text on tiers */
   --text-light: #ffffff;
-  --text-light-secondary: rgba(255, 255, 255, 0.9);
-  --text-light-tertiary: rgba(255, 255, 255, 0.5);
-  --text-dark: #000000;
-  --text-dark-secondary: rgba(0, 0, 0, 0.7);
-  --text-dark-tertiary: rgba(0, 0, 0, 0.5);
+  --text-light-secondary: rgba(255, 255, 255, 0.92);
+  --text-light-tertiary: rgba(255, 255, 255, 0.8);
+  --text-dark: var(--sbc-ink);
+  --text-dark-secondary: var(--sbc-slate);
+  --text-dark-tertiary: rgba(77, 88, 95, 0.8);
 }
 
-/* Dark theme overrides (applied when UIManager adds .dark-theme to the host) */
+/* On Navy the scale runs the other way: larger zaps get lighter. */
 :host(.dark-theme) {
-  --main-text: #f3f4f6;
-  --pubkey-text: rgba(243, 244, 246, 0.65);
-  --custom-title-text: rgba(243, 244, 246, 0.82);
-  --name-text: rgba(243, 244, 246, 0.9);
-  --dialog-bg: #0b0f14;
-  --hover-bg: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.12);
-  --surface: rgba(17, 24, 39, 0.78);
-  --focus-ring: rgba(255, 255, 255, 0.18);
-  --skeleton: rgba(255, 255, 255, 0.06);
-  --skeleton2: rgba(255, 255, 255, 0.12);
-}
+  --zap-100: rgba(64, 106, 228, 0.16);
+  --zap-200: rgba(64, 106, 228, 0.28);
+  --zap-500: rgba(64, 106, 228, 0.42);
+  --zap-1k: #2f54c4;
+  --zap-2k: #406ae4;
+  --zap-5k: #b8cdf5;
+  --zap-10k: #ffffff;
 
-/* If no explicit theme class is set, follow system preference */
-@media (prefers-color-scheme: dark) {
-  :host:not(.light-theme):not(.dark-theme) {
-    --main-text: #f3f4f6;
-    --pubkey-text: rgba(243, 244, 246, 0.65);
-    --custom-title-text: rgba(243, 244, 246, 0.82);
-    --name-text: rgba(243, 244, 246, 0.9);
-    --dialog-bg: #0b0f14;
-    --hover-bg: rgba(255, 255, 255, 0.06);
-    --border: rgba(255, 255, 255, 0.12);
-    --surface: rgba(17, 24, 39, 0.78);
-    --focus-ring: rgba(255, 255, 255, 0.18);
-    --skeleton: rgba(255, 255, 255, 0.06);
-    --skeleton2: rgba(255, 255, 255, 0.12);
-  }
+  --zap-100-light: rgba(64, 106, 228, 0.1);
+  --zap-200-light: rgba(64, 106, 228, 0.2);
+  --zap-500-light: rgba(64, 106, 228, 0.32);
+  --zap-1k-light: #2a4bb0;
+  --zap-2k-light: #3a60d2;
+  --zap-5k-light: #cfddf7;
+  --zap-10k-light: #eaf0f9;
+
+  --text-dark: var(--sbc-navy);
+  --text-dark-secondary: rgba(6, 19, 42, 0.86);
+  --text-dark-tertiary: rgba(6, 19, 42, 0.7);
 }
 
 * {
@@ -81,69 +58,80 @@
 }
 
 button {
-  color: var(--main-text);
+  color: var(--nz-heading);
   background: none;
   border: none;
   cursor: pointer;
+  font-family: inherit;
 }
 
 .dialog {
-  font-family: var(--main-font);
-  color: var(--main-text);
-  font-size: medium;
-  font-weight: normal;
-  width: 360px;
-  max-width: calc(100vw - 24px);
+  font-family: var(--nz-font);
+  color: var(--nz-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  width: min(400px, calc(100vw - 24px));
   height: min(700px, calc(100dvh - 24px));
-  margin: 0;
+  margin: auto;
   padding: 0;
   border: none;
-  border-radius: 10px;
-  background: var(--dialog-bg);
-  display: flex;
+  border-radius: var(--nz-radius-card);
+  background: var(--nz-card);
+  box-shadow: var(--nz-shadow);
   flex-direction: column;
-  /* Center in viewport (no page scrolling needed to find the dialog). */
+  overflow: hidden;
   position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dialog[open] {
+  display: flex;
+  animation: dialog-in var(--nz-slow) var(--nz-ease);
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
+  background: var(--nz-backdrop);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in var(--nz-slow) ease;
+}
+
+.dialog:focus-visible {
+  outline: none;
 }
 
 .close-dialog-button {
-  color: var(--custom-title-text);
+  color: var(--nz-text);
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 14px;
+  inset-inline-end: 14px;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  cursor: pointer;
+  border-radius: var(--nz-radius-pill);
+  background: var(--nz-field);
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+  transition: background-color var(--nz-fast) ease, box-shadow var(--nz-fast) ease,
+    transform var(--nz-fast) ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .close-dialog-button:hover {
-  background-color: var(--hover-bg);
+  background-color: var(--nz-field-hover);
 }
 
 .close-dialog-button:active {
-  transform: translateY(0.5px);
+  transform: scale(0.96);
 }
 
 .close-dialog-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 4px var(--nz-ring);
 }
 
 .close-dialog-button .close-icon {
@@ -152,59 +140,72 @@ button {
 }
 
 .close-dialog-button .close-icon path {
-  stroke: var(--custom-title-text);
-  stroke-width: 2.25;
+  stroke: currentColor;
+  stroke-width: 1.6;
   stroke-linecap: round;
 }
 
 .dialog-title {
-  height: 42px;
+  flex-shrink: 0;
+  min-height: 64px;
   margin: 0;
-  padding: 0;
+  padding-block: 20px 12px;
+  padding-inline: 24px 62px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 
   & a {
-    font-size: 0.9rem;
-    font-weight: normal;
-    color: var(--pubkey-text);
+    font-family: var(--nz-font);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nz-muted);
     text-decoration: none;
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     display: inline-block;
+    border-radius: 6px;
+    transition: color var(--nz-fast) ease;
   }
 
-  & a:hover {
-    text-decoration: underline;
+  & a[href]:hover {
+    color: var(--nz-accent-text);
+  }
+
+  & a:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--nz-ring);
   }
 }
 
 .dialog-title.custom-title a {
-  color: var(--custom-title-text);
+  font-family: var(--nz-font-heading);
+  color: var(--nz-heading);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
 .note-preview {
-  margin: 6px 8px 0;
+  flex-shrink: 0;
+  margin: 0 16px 6px;
 }
 
 .note-preview-card {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.02);
-  padding: 10px;
+  border-radius: var(--nz-radius-panel);
+  background: var(--nz-panel);
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .note-preview-loading {
-  color: var(--pubkey-text);
-  font-size: 0.9rem;
+  color: var(--nz-muted);
+  font-size: 14px;
 }
 
 .note-preview-header {
@@ -215,45 +216,42 @@ button {
 }
 
 .note-preview-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   object-fit: cover;
-  border: 1px solid var(--border);
-  background: #fff;
+  background: var(--nz-card);
   flex-shrink: 0;
 }
 
 .note-preview-author {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .note-preview-name {
-  font-size: 0.92rem;
-  font-weight: 650;
-  color: var(--custom-title-text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nz-heading);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .note-preview-lnurl {
-  font-size: 0.78rem;
-  color: var(--pubkey-text);
+  font-size: 12px;
+  color: var(--nz-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .note-preview-media {
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  /* Use a light background so images don't show black padding/letterboxing */
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--nz-field);
 }
 
 .note-preview-media img {
@@ -282,9 +280,9 @@ button {
 }
 
 .note-preview-content {
-  font-size: 0.92rem;
-  color: var(--main-text);
-  line-height: 1.45;
+  font-size: 14px;
+  color: var(--nz-text);
+  line-height: 1.5;
   word-break: break-word;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -292,10 +290,13 @@ button {
   overflow: hidden;
 }
 
-.note-preview-empty {
-  color: var(--pubkey-text);
+.note-preview-content a {
+  color: var(--nz-accent-text);
 }
 
+.note-preview-empty {
+  color: var(--nz-muted);
+}
 
 .text-muted {
   margin-right: 16px;
@@ -304,12 +305,23 @@ button {
 
 .dialog-zap-list {
   list-style-type: none;
-  margin: 10px 0;
-  padding: 0 6px;
+  margin: 0;
+  padding: 6px 16px 16px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-behavior: smooth;
+
+  /* Row colours. Set on the list so the amount tiers in colors.css, which sit
+     on each item, always win. */
+  --row-bg: var(--nz-field);
+  --row-bg-2: var(--nz-field);
+  --row-fg: var(--nz-heading);
+  --row-fg-2: var(--nz-text);
+  --row-fg-3: var(--nz-muted);
 
   /* Scrollbar styling */
   &::-webkit-scrollbar {
@@ -319,29 +331,22 @@ button {
 
   &::-webkit-scrollbar-track {
     background: transparent;
-    border-radius: 3px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
+    background: var(--nz-field-hover);
     border-radius: 3px;
-    transition: background 0.2s;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
   }
 
   /* Scrollbar styling (Firefox) */
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+  scrollbar-color: var(--nz-field-hover) transparent;
 }
 
 .zap-list-item {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
-  padding: 4px 0;
+  flex-shrink: 0;
 }
 
 .zap-content {
@@ -356,9 +361,15 @@ button {
 
 .zap-sender {
   gap: 12px;
-  height: 46px;
+  min-height: 56px;
   justify-content: space-between;
-  padding: 6px;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--nz-radius-field);
+  background: var(--row-bg);
+}
+
+.zap-sender.with-comment {
+  border-radius: var(--nz-radius-field) var(--nz-radius-field) 0 0;
 }
 
 .sender-icon {
@@ -367,21 +378,23 @@ button {
   & img {
     width: 100%;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 50%;
     object-fit: cover;
     object-position: center;
+    display: block;
+    background: var(--nz-card);
   }
 }
 
 .sender-icon.is-new::before {
   content: "";
   position: absolute;
-  top: -4px;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  background-color: var(--new-mark);
-  border: 1px solid #fff;
+  top: -2px;
+  left: -2px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--nz-success);
+  border: 2px solid var(--nz-card);
   border-radius: 50%;
   z-index: 1;
   animation: pulse 2500ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -404,80 +417,109 @@ button {
 }
 
 .sender-name {
-  font-size: 0.9375rem;
-  font-weight: bold;
-  color: var(--name-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--row-fg);
+  max-width: 100%;
 }
 
 .sender-pubkey {
-  font-size: 0.625rem;
-  color: var(--pubkey-text);
-  margin-top: -1px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--row-fg-3);
+  max-width: 100%;
 }
 
 .zap-amount {
-  font-size: 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
+  color: var(--row-fg);
 
   .number {
-    font-size: 1.4rem;
-    font-weight: 500;
+    font-family: var(--nz-font-heading);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
     text-align: right;
   }
 }
 
 .zap-details {
-  padding: 2px 8px;
-  border-radius: 0 0 6px 6px;
+  padding: 8px 14px 10px;
+  border-radius: 0 0 var(--nz-radius-field) var(--nz-radius-field);
   margin: 0;
+  background: var(--row-bg-2);
 }
 
 .zap-comment {
-  font-size: 0.9375rem;
+  font-size: 14px;
+  line-height: 1.45;
   margin: 0;
+  color: var(--row-fg-2);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   max-width: 100%;
+  min-width: 0;
 }
 
 .no-zaps-container {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex: 1;
   height: 100%;
   width: 100%;
+  padding: 24px;
 }
 
 .no-zaps-message {
   text-align: center;
-  color: var(--pubkey-text);
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-family: var(--nz-font-heading);
+  color: var(--nz-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.no-zaps-message.error {
+  font-family: var(--nz-font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  color: var(--nz-error);
 }
 
 .zap-reference {
-  padding: 2px 0 2px 12px;
+  padding: 6px 4px 0 14px;
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--pubkey-text);
+  font-size: 13px;
+  color: var(--nz-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .reference-arrow {
   flex-shrink: 0;
+  opacity: 0.8;
 
   img {
     height: 16px;
     width: auto;
+    display: block;
   }
 }
 
 .reference-text {
-  font-size: 0.75rem;
-  margin: 0 2px;
+  font-size: 12px;
+  margin: 0;
   flex-grow: 1;
 }
 
@@ -485,16 +527,27 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 1.5rem;
-  width: 2.6rem;
+  height: 28px;
+  width: 28px;
+  border-radius: 50%;
+  background: var(--nz-field);
   text-decoration: none;
-  border-left: 1px solid var(--border);
   flex-shrink: 0;
+  transition: background-color var(--nz-fast) ease, box-shadow var(--nz-fast) ease;
 
   & img {
-    height: 20px;
+    height: 16px;
     width: auto;
   }
+}
+
+.reference-link:hover {
+  background: var(--nz-field-hover);
+}
+
+.reference-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--nz-ring);
 }
 
 .zap-placeholder-name {
@@ -504,20 +557,20 @@ button {
 
 .zap-placeholder-name.skeleton {
   width: 120px;
-  height: 19px;
-  margin: 2px 0;
+  height: 16px;
+  margin: 3px 0;
+  border-radius: var(--nz-radius-pill);
 }
 
 .skeleton {
   color: transparent;
-  border-radius: 2px;
+  border-radius: 6px;
   background: linear-gradient(90deg,
-      var(--skeleton) 0%,
-      var(--skeleton2) 50%,
-      var(--skeleton) 100%);
+      var(--nz-skeleton) 0%,
+      var(--nz-skeleton-2) 50%,
+      var(--nz-skeleton) 100%);
   background-size: 200% 100%;
-  animation: loading-animation 3.5s infinite;
-  opacity: 0.7;
+  animation: loading-animation 1.8s linear infinite;
 }
 
 @keyframes loading-animation {
@@ -553,15 +606,16 @@ button {
 /* Shared icon sizing */
 .zap-placeholder-icon,
 .sender-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   position: relative;
 }
 
 .load-more-trigger {
+  flex-shrink: 0;
   height: 40px;
-  margin: 10px 0;
+  margin: 4px 0;
   padding: 0;
   display: flex;
   justify-content: center;
@@ -569,12 +623,12 @@ button {
 }
 
 .loading-spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--border);
-  border-top: 3px solid var(--pubkey-text);
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--nz-field-hover);
+  border-top-color: var(--nz-accent);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
@@ -584,5 +638,68 @@ button {
 
   100% {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Small screens: bottom sheet */
+@media only screen and (max-width: 480px) {
+  .dialog {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: min(720px, calc(100dvh - 12px));
+    border-radius: var(--nz-radius-card) var(--nz-radius-card) 0 0;
+  }
+
+  .dialog[open] {
+    animation-name: sheet-in;
+  }
+
+  .dialog-zap-list {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog::backdrop,
+  .dialog * {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

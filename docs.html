@@ -7,7 +7,7 @@
   <meta name="description" content="Documentation for nostr-zap - embeddable Nostr zap buttons." />
   <link rel="canonical" href="https://zap.nostr.buzz/docs.html" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#f7931a" />
+  <meta name="theme-color" content="#406ae4" />
 
   <!-- Open Graph / Social preview -->
   <meta property="og:site_name" content="nostr-zap" />
@@ -32,16 +32,20 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'Vazirmatn', 'system-ui', 'sans-serif'],
+            display: ['"Bricolage Grotesque"', 'Vazirmatn', 'Inter', 'system-ui', 'sans-serif'],
             mono: ['SF Mono', 'Menlo', 'monospace'],
           },
           colors: {
             brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              500: '#f7931a',
-              600: '#f57c00',
-              900: '#7a3b00',
+              50: '#eaf0f9',
+              100: '#dfe8f8',
+              200: '#cfddf7',
+              300: '#b8cdf5',
+              400: '#8fb0ff',
+              500: '#406ae4',
+              600: '#3458c9',
+              900: '#06132a',
             }
           }
         }
@@ -50,7 +54,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="./assets/favicon.ico" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
 
@@ -101,7 +105,7 @@
 
   <!-- Header -->
   <header class="pt-32 pb-12 px-6 text-center max-w-3xl mx-auto">
-    <h1 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Embed zaps on your website</h1>
+    <h1 class="font-display text-4xl font-bold tracking-tight text-slate-900 mb-4">Embed zaps on your website</h1>
     <p class="text-lg text-slate-500 leading-relaxed">
       This guide shows you how to add a Nostr zap button to your own website so visitors can send you zaps.
       Everything runs in the browser.
@@ -115,7 +119,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-green-50 text-green-600 text-lg">✅</span>
-        <h2 class="text-xl font-bold text-slate-900">Step 0 - Make sure you can receive zaps</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Step 0 - Make sure you can receive zaps</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         Before you embed anything, your Nostr profile must be “zap-ready”.
@@ -148,7 +152,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 text-lg">🧩</span>
-        <h2 class="text-xl font-bold text-slate-900">Step 1 - Include the bundle</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Step 1 - Include the bundle</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         Add this near the end of your page (before <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">&lt;/body&gt;</code>).
@@ -169,7 +173,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-pink-50 text-pink-600 text-lg">🔘</span>
-        <h2 class="text-xl font-bold text-slate-900">Step 2 - Add a Zap button</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Step 2 - Add a Zap button</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         Add a button with <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">data-npub</code> to target a profile.
@@ -184,7 +188,7 @@
         </div>
         <pre class="bg-slate-900 text-slate-50 p-5 rounded-xl overflow-x-auto text-sm font-mono leading-relaxed"><code>&lt;button
   data-npub=&quot;npub1...&quot;
-  data-relays=&quot;wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol&quot;
+  data-relays=&quot;wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om&quot;
   data-theme=&quot;dark&quot;&gt;
   ⚡️ Send a zap
 &lt;/button&gt;</code></pre>
@@ -195,7 +199,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-orange-50 text-orange-600 text-lg">👀</span>
-        <h2 class="text-xl font-bold text-slate-900">Step 3 - Add a “View zaps” button</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Step 3 - Add a “View zaps” button</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         The library auto-wires any <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">button[data-nzv-id]</code> on click and opens a dialog.
@@ -210,7 +214,7 @@
         </div>
         <pre class="bg-slate-900 text-slate-50 p-5 rounded-xl overflow-x-auto text-sm font-mono leading-relaxed"><code>&lt;button
   data-nzv-id=&quot;npub1...&quot;
-  data-relay-urls=&quot;wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol&quot;
+  data-relay-urls=&quot;wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om&quot;
   data-title=&quot;&quot;
   data-zap-color-mode=&quot;true&quot;&gt;
   👀 View zaps
@@ -227,7 +231,7 @@
         </li>
         <li class="flex gap-3">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 shrink-0"></span>
-          <span><code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">data-relay-urls</code> (required): comma-separated relay URLs.</span>
+          <span><code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">data-relay-urls</code> (optional): comma-separated relay URLs, used in addition to the default relays.</span>
         </li>
         <li class="flex gap-3">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 shrink-0"></span>
@@ -248,7 +252,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-purple-50 text-purple-600 text-lg">🎨</span>
-        <h2 class="text-xl font-bold text-slate-900">Theming</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Theming</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         You can force a theme per button:
@@ -267,7 +271,7 @@
 
 &lt;button
   data-nzv-id=&quot;npub1...&quot;
-  data-relay-urls=&quot;wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol&quot;
+  data-relay-urls=&quot;wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om&quot;
   data-theme=&quot;dark&quot;&gt;
   🌙 View zaps
 &lt;/button&gt;</code></pre>
@@ -278,7 +282,7 @@
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8" id="reference">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-50 text-gray-600 text-lg">🧰</span>
-        <h2 class="text-xl font-bold text-slate-900">JavaScript API</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">JavaScript API</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
         After you include the bundle, the library is available as <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">window.nostrZap</code>.
@@ -315,7 +319,7 @@
 // Convenience helpers:
 await window.nostrZap.zapInit({
   npub: "npub1...",
-  relays: "wss://relay.damus.io,wss://nos.lol",
+  relays: "wss://relay.ditto.pub,wss://relay.sbc.om",
 });
 
 window.nostrZap.zapInitTargets();</code></pre>
@@ -334,7 +338,7 @@ window.nostrZap.zapInitTargets();</code></pre>
           <strong class="text-slate-900">encrypted payload mode</strong> (no plaintext shipped in HTML).
         </p>
 
-        <div class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-sm text-amber-900 leading-relaxed mb-6">
+        <div class="bg-brand-50 rounded-xl p-4 border border-brand-200 text-sm text-brand-900 leading-relaxed mb-6">
           <strong>Important security note:</strong>
           With a single static HTML file and <em>no external key delivery</em>, you cannot automatically give a secret only to payers.
           Encrypted mode is secure only if the decryption key is provided via an external secure channel (server, Nostr DM bot, manual delivery, etc.).
@@ -357,7 +361,7 @@ window.nostrZap.zapInitTargets();</code></pre>
   data-title=&quot;Premium post&quot;
   data-amount=&quot;21&quot;
   data-npub=&quot;npub1...&quot;
-  data-relays=&quot;wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol&quot;&gt;
+  data-relays=&quot;wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om&quot;&gt;
 
   &lt;div data-zapwall-content&gt;
     &lt;h2&gt;Premium content&lt;/h2&gt;
@@ -397,7 +401,7 @@ window.nostrZap.zapInitTargets();</code></pre>
   data-title=&quot;Premium post&quot;
   data-amount=&quot;21&quot;
   data-npub=&quot;npub1...&quot;
-  data-relays=&quot;wss://relay.damus.io,wss://relay.primal.net,wss://nos.lol&quot;
+  data-relays=&quot;wss://relay.ditto.pub,wss://nos.lol,wss://relay.sbc.om&quot;
   data-zapwall-key-label=&quot;Enter your key&quot;&gt;
 
   &lt;!-- empty container (plaintext is NOT present in HTML) --&gt;
@@ -466,10 +470,10 @@ node scripts/zapwall-encrypt.mjs ./premium.html --format html --key-hint "Delive
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 text-teal-600 text-lg">📡</span>
-        <h2 class="text-xl font-bold text-slate-900">Relays (recommended)</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Relays</h2>
       </div>
       <p class="text-slate-600 mb-6 leading-relaxed">
-        Your buttons should use multiple relays. For best results, use a mix of reliable read+write relays.
+        Three relays are always used: <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">wss://relay.ditto.pub</code>, <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">wss://nos.lol</code> and <code class="font-mono text-xs px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-700">wss://relay.sbc.om</code>. Relays you set on a button are optional and are used in addition to these.
       </p>
       <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 text-sm text-slate-600 leading-relaxed">
         <div class="mb-2"><strong class="text-slate-900">Zap flow:</strong> uses <code class="font-mono text-xs px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700">data-relays</code> (string).</div>
@@ -481,7 +485,7 @@ node scripts/zapwall-encrypt.mjs ./premium.html --format html --key-hint "Delive
     <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
       <div class="flex items-center gap-3 mb-4">
         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 text-lg">🛠️</span>
-        <h2 class="text-xl font-bold text-slate-900">Troubleshooting</h2>
+        <h2 class="font-display text-xl font-bold text-slate-900">Troubleshooting</h2>
       </div>
       <ul class="space-y-3 text-slate-600 text-sm">
         <li class="flex gap-3">

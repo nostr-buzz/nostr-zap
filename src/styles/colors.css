@@ -1,118 +1,71 @@
-.zap-sender.with-comment {
-  border-radius: 6px 6px 0 0;
+/* Amount tiers for the zap list. Each tier only sets the row colour variables
+   that styles.css reads; the tier colours themselves live in styles.css. */
+
+.zap-amount-100 {
+  --row-bg: var(--zap-100);
+  --row-bg-2: var(--zap-100-light);
 }
 
-/* Color Classes Generator */
-[class*="zap-amount-"] .zap-sender {
-  border-radius: 6px;
+.zap-amount-200 {
+  --row-bg: var(--zap-200);
+  --row-bg-2: var(--zap-200-light);
 }
 
-[class*="zap-amount-"] .zap-sender.with-comment {
-  border-radius: 6px 6px 0 0;
+.zap-amount-500 {
+  --row-bg: var(--zap-500);
+  --row-bg-2: var(--zap-500-light);
 }
 
-[class*="zap-amount-"] .zap-details {
-  padding-top: 8px;
-  padding-bottom: 8px;
+.zap-amount-1k {
+  --row-bg: var(--zap-1k);
+  --row-bg-2: var(--zap-1k-light);
 }
 
-/* Amount-based Styles */
-.zap-amount-100 .zap-sender {
-  background-color: var(--zap-100);
+.zap-amount-2k {
+  --row-bg: var(--zap-2k);
+  --row-bg-2: var(--zap-2k-light);
 }
 
-.zap-amount-200 .zap-sender {
-  background-color: var(--zap-200);
+.zap-amount-5k {
+  --row-bg: var(--zap-5k);
+  --row-bg-2: var(--zap-5k-light);
 }
 
-.zap-amount-500 .zap-sender {
-  background-color: var(--zap-500);
+.zap-amount-10k {
+  --row-bg: var(--zap-10k);
+  --row-bg-2: var(--zap-10k-light);
 }
 
-.zap-amount-1k .zap-sender {
-  background-color: var(--zap-1k);
-}
-
-.zap-amount-2k .zap-sender {
-  background-color: var(--zap-2k);
-}
-
-.zap-amount-5k .zap-sender {
-  background-color: var(--zap-5k);
-}
-
-.zap-amount-10k .zap-sender {
-  background-color: var(--zap-10k);
-}
-
-/* Details Background Colors */
-.zap-amount-100 .zap-details {
-  background-color: var(--zap-100-light);
-}
-
-.zap-amount-200 .zap-details {
-  background-color: var(--zap-200-light);
-}
-
-.zap-amount-500 .zap-details {
-  background-color: var(--zap-500-light);
-}
-
-.zap-amount-1k .zap-details {
-  background-color: var(--zap-1k-light);
-}
-
-.zap-amount-2k .zap-details {
-  background-color: var(--zap-2k-light);
-}
-
-.zap-amount-5k .zap-details {
-  background-color: var(--zap-5k-light);
-}
-
-.zap-amount-10k .zap-details {
-  background-color: var(--zap-10k-light);
-}
-
-/* Dark Text Colors */
+/* Light theme: pale tiers take dark text, deep tiers take white text. */
 .zap-amount-100,
+.zap-amount-200,
+.zap-amount-500 {
+  --row-fg: var(--text-dark);
+  --row-fg-2: var(--text-dark-secondary);
+  --row-fg-3: var(--text-dark-tertiary);
+}
+
+.zap-amount-1k,
 .zap-amount-2k,
 .zap-amount-5k,
 .zap-amount-10k {
-  .zap-amount {
-    color: var(--text-light);
-  }
-
-  .sender-name {
-    color: var(--text-light-secondary);
-  }
-
-  .sender-pubkey {
-    color: var(--text-light-tertiary);
-  }
-
-  .zap-comment {
-    color: var(--text-light);
-  }
+  --row-fg: var(--text-light);
+  --row-fg-2: var(--text-light-secondary);
+  --row-fg-3: var(--text-light-tertiary);
 }
 
-/* Light Text Colors */
-.zap-amount-200,
-.zap-amount-500,
-.zap-amount-1k {
-  .zap-amount {
-    color: var(--text-dark);
-  }
+/* Dark theme: the scale is inverted, so the text pairing is too. */
+:host(.dark-theme) .zap-amount-100,
+:host(.dark-theme) .zap-amount-200,
+:host(.dark-theme) .zap-amount-500 {
+  --row-fg: var(--text-light);
+  --row-fg-2: var(--text-light-secondary);
+  --row-fg-3: var(--text-light-tertiary);
+}
 
-  .sender-name {
-    color: var(--text-dark-secondary);
-  }
-
-  .sender-pubkey {
-    color: var(--text-dark-tertiary);
-  }
-
-  .zap-comment {
-    color: var(--text-dark);
-  }
+:host(.dark-theme) .zap-amount-5k,
+:host(.dark-theme) .zap-amount-10k {
+  --row-fg: var(--text-dark);
+  --row-fg-2: var(--text-dark-secondary);
+  --row-fg-3: var(--text-dark-tertiary);
 }

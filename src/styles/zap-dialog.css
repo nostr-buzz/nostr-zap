@@ -1,0 +1,777 @@
+/* Zap dialog (send a zap). Styled after the SBC brand: white card with 30px
+   corners, Tint panels, pill buttons in Royal, no borders, soft Navy shadow. */
+@import url("./tokens.css");
+
+.nostr-zap-dialog,
+.nostr-zap-dialog * {
+  box-sizing: border-box;
+}
+
+.nostr-zap-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(400px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border: 0;
+  border-radius: var(--nz-radius-card);
+  background: var(--nz-card);
+  color: var(--nz-text);
+  box-shadow: var(--nz-shadow);
+  font-family: var(--nz-font);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.nostr-zap-dialog[open] {
+  animation: nz-dialog-in var(--nz-slow) var(--nz-ease);
+}
+
+.nostr-zap-dialog::backdrop {
+  background: var(--nz-backdrop);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: nz-fade-in var(--nz-slow) ease;
+}
+
+.nostr-zap-dialog:focus-visible {
+  outline: none;
+}
+
+/* ---------- Shared controls ---------- */
+
+.nostr-zap-dialog button,
+.nostr-zap-dialog input,
+.nostr-zap-dialog select {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nostr-zap-dialog button,
+.nostr-zap-dialog a.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--nz-radius-pill);
+  background: var(--nz-field);
+  color: var(--nz-heading);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--nz-fast) ease, color var(--nz-fast) ease,
+    box-shadow var(--nz-fast) ease, transform var(--nz-fast) ease,
+    opacity var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog button:hover {
+  background: var(--nz-field-hover);
+}
+
+.nostr-zap-dialog button:active,
+.nostr-zap-dialog a.cta-button:active {
+  transform: scale(0.98);
+}
+
+.nostr-zap-dialog button:focus-visible,
+.nostr-zap-dialog a.cta-button:focus-visible,
+.nostr-zap-dialog .qrcode:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--nz-ring);
+}
+
+.nostr-zap-dialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nostr-zap-dialog svg.nz-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The one call to action */
+.nostr-zap-dialog .cta-button,
+.nostr-zap-dialog a.cta-button {
+  width: 100%;
+  background: var(--nz-accent);
+  color: var(--nz-on-accent);
+  box-shadow: 0 8px 20px rgba(64, 106, 228, 0.28);
+}
+
+.nostr-zap-dialog .cta-button:hover,
+.nostr-zap-dialog a.cta-button:hover {
+  background: var(--nz-accent-hover);
+}
+
+.nostr-zap-dialog .cta-button:disabled {
+  box-shadow: none;
+}
+
+.nostr-zap-dialog .cancel-button {
+  background: transparent;
+  color: var(--nz-text);
+}
+
+.nostr-zap-dialog .cancel-button:hover {
+  background: var(--nz-field);
+}
+
+.nostr-zap-dialog .close-button {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  background: var(--nz-field);
+  color: var(--nz-text);
+  z-index: 3;
+}
+
+/* ---------- Header (who is being zapped) ---------- */
+
+.nostr-zap-dialog .dialog-header-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.nostr-zap-dialog .nz-avatar {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--nz-gradient);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: var(--nz-font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  box-shadow: var(--nz-shadow-soft);
+}
+
+.nostr-zap-dialog .nz-avatar svg.nz-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.nostr-zap-dialog .nz-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--nz-card);
+}
+
+.nostr-zap-dialog .nz-eyebrow {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog .nz-name {
+  margin: 2px 0 0;
+  max-width: 100%;
+  font-family: var(--nz-font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--nz-heading);
+  overflow-wrap: anywhere;
+}
+
+.nostr-zap-dialog .nz-id {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--nz-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nostr-zap-dialog .skeleton-placeholder {
+  display: block;
+  border-radius: var(--nz-radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--nz-skeleton) 0%,
+    var(--nz-skeleton-2) 50%,
+    var(--nz-skeleton) 100%
+  );
+  background-size: 200% 100%;
+  animation: nz-shimmer 1.6s linear infinite;
+}
+
+.nostr-zap-dialog .nz-avatar.skeleton-placeholder {
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.nostr-zap-dialog .nz-name.skeleton-placeholder {
+  width: 180px;
+  height: 28px;
+  margin-top: 30px;
+}
+
+.nostr-zap-dialog .nz-id.skeleton-placeholder {
+  width: 220px;
+  height: 14px;
+  margin-top: 10px;
+}
+
+/* Compact header (invoice step) */
+.nostr-zap-dialog .nz-compact .nz-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+.nostr-zap-dialog .nz-compact .nz-avatar svg.nz-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.nostr-zap-dialog .nz-compact .nz-eyebrow,
+.nostr-zap-dialog .nz-compact .nz-id {
+  display: none;
+}
+
+.nostr-zap-dialog .nz-compact .nz-name {
+  margin-top: 10px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.nostr-zap-dialog .nz-compact + .nz-invoice-amount {
+  margin-top: 4px;
+}
+
+/* ---------- Amount ---------- */
+
+.nostr-zap-dialog form {
+  display: block;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 0;
+}
+
+.nostr-zap-dialog .nz-amount-panel {
+  padding: 16px 18px 18px;
+  border-radius: var(--nz-radius-panel);
+  background: var(--nz-panel);
+  text-align: start;
+  transition: box-shadow var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog .nz-amount-panel:focus-within {
+  box-shadow: inset 0 0 0 1.6px var(--nz-accent);
+}
+
+.nostr-zap-dialog .nz-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog .nz-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+  direction: ltr;
+}
+
+.nostr-zap-dialog input[name="amount"] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--nz-heading);
+  font-family: var(--nz-font-heading);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--nz-accent);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.nostr-zap-dialog input[name="amount"]::-webkit-outer-spin-button,
+.nostr-zap-dialog input[name="amount"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.nostr-zap-dialog input[name="amount"]::placeholder {
+  color: var(--nz-muted);
+  opacity: 0.5;
+}
+
+.nostr-zap-dialog .nz-unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog .preset-zap-options-container {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+  direction: ltr;
+}
+
+.nostr-zap-dialog .preset-zap-options-container button {
+  min-height: 36px;
+  padding: 0 4px;
+  background: var(--nz-card);
+  color: var(--nz-heading);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nostr-zap-dialog .preset-zap-options-container button:hover {
+  box-shadow: inset 0 0 0 1.6px var(--nz-accent);
+  background: var(--nz-card);
+}
+
+.nostr-zap-dialog .preset-zap-options-container button[aria-pressed="true"] {
+  background: var(--nz-accent);
+  color: var(--nz-on-accent);
+  box-shadow: none;
+}
+
+.nostr-zap-dialog input[name="comment"] {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin: 12px 0 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--nz-radius-field);
+  background: var(--nz-field);
+  color: var(--nz-heading);
+  font-size: 16px; /* 16px keeps iOS from zooming on focus */
+  font-weight: 500;
+  outline: none;
+  transition: box-shadow var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog input[name="comment"]::placeholder {
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog input[name="comment"]:focus-visible,
+.nostr-zap-dialog select:focus-visible {
+  box-shadow: 0 0 0 4px var(--nz-ring);
+}
+
+.nostr-zap-dialog .form-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.nostr-zap-dialog .spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: nz-spin 0.8s linear infinite;
+}
+
+/* ---------- Invoice ---------- */
+
+.nostr-zap-dialog .nz-invoice-amount {
+  margin: 14px 0 0;
+  font-family: var(--nz-font-heading);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--nz-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.nostr-zap-dialog .nz-invoice-amount small {
+  font-family: var(--nz-font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog .nz-qr-panel {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--nz-radius-panel);
+  background: var(--nz-panel);
+}
+
+.nostr-zap-dialog .qrcode {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 236px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog .qrcode canvas,
+.nostr-zap-dialog .qrcode img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nostr-zap-dialog .qrcode .overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(64, 106, 228, 0.94);
+  color: #fff;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog .qrcode .overlay.show {
+  opacity: 1;
+}
+
+.nostr-zap-dialog .nz-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nz-muted);
+}
+
+.nostr-zap-dialog .nz-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nz-accent);
+  animation: nz-pulse 1.6s ease-in-out infinite;
+}
+
+.nostr-zap-dialog .nz-invoice-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.nostr-zap-dialog .nz-select-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.nostr-zap-dialog .nz-select-wrap svg.nz-icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 16px;
+  transform: translateY(-50%);
+  color: var(--nz-text);
+  pointer-events: none;
+}
+
+.nostr-zap-dialog select[name="lightning-wallet"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 48px;
+  padding-block: 0;
+  padding-inline: 18px 40px;
+  border: 0;
+  border-radius: var(--nz-radius-pill);
+  background: var(--nz-field);
+  color: var(--nz-heading);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+  transition: box-shadow var(--nz-fast) ease;
+}
+
+.nostr-zap-dialog .nz-invoice-cta {
+  margin-top: 8px;
+}
+
+/* ---------- Error ---------- */
+
+.nostr-zap-dialog .nz-state-icon {
+  width: 64px;
+  height: 64px;
+  margin: 6px auto 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--nz-error-soft);
+  color: var(--nz-error);
+}
+
+.nostr-zap-dialog .nz-state-icon svg.nz-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.nostr-zap-dialog .nz-state-title {
+  margin: 16px 0 0;
+  font-family: var(--nz-font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--nz-heading);
+}
+
+.nostr-zap-dialog .error-message {
+  margin: 8px 0 22px;
+  color: var(--nz-text);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Success ---------- */
+
+.nostr-zap-dialog .success-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: inherit;
+  background: var(--nz-overlay);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--nz-slow) ease;
+}
+
+.nostr-zap-dialog .success-overlay.show {
+  opacity: 1;
+}
+
+.nostr-zap-dialog .success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.nostr-zap-dialog .success-icon {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--nz-gradient);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 30px rgba(64, 106, 228, 0.35);
+  animation: nz-pop 520ms var(--nz-ease);
+}
+
+.nostr-zap-dialog .success-icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.nostr-zap-dialog .success-check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: nz-draw 600ms 160ms ease forwards;
+}
+
+.nostr-zap-dialog .success-title {
+  font-family: var(--nz-font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--nz-heading);
+}
+
+.nostr-zap-dialog .success-sub {
+  font-size: 14px;
+  color: var(--nz-muted);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes nz-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nz-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes nz-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nz-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes nz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nz-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes nz-pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nz-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Small screens: bottom sheet ---------- */
+
+@media only screen and (max-width: 480px) {
+  .nostr-zap-dialog {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 12px);
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--nz-radius-card) var(--nz-radius-card) 0 0;
+  }
+
+  .nostr-zap-dialog[open] {
+    animation-name: nz-sheet-in;
+  }
+
+  .nostr-zap-dialog input[name="amount"] {
+    font-size: 40px;
+  }
+}
+
+@media only screen and (max-width: 340px) {
+  .nostr-zap-dialog .preset-zap-options-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nostr-zap-dialog .nz-invoice-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nostr-zap-dialog,
+  .nostr-zap-dialog::backdrop,
+  .nostr-zap-dialog * {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .nostr-zap-dialog .success-check {
+    stroke-dashoffset: 0;
+  }
+}

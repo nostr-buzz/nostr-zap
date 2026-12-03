@@ -220,14 +220,14 @@ export class DialogComponents {
       reference.tags.find(t => Array.isArray(t) && t[0] === 'd') : null;
 
     if (dTag) {
-      return `https://njump.me/${encodeNaddr(
+      return `https://nostr.buzz/${encodeNaddr(
         reference.kind,
         reference.pubkey,
         dTag[1]
       )}`;
     }
 
-    return reference.id ? `https://njump.me/${encodeNevent(
+    return reference.id ? `https://nostr.buzz/${encodeNevent(
       reference.id,
       reference.kind,
       reference.pubkey

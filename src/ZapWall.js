@@ -143,65 +143,74 @@ const ensureZapWallStyles = () => {
       display: grid;
       place-items: center;
       padding: 16px;
-      background: radial-gradient(circle at 30% 20%, rgba(247,147,26,0.22) 0%, rgba(0,0,0,0) 52%),
-                  rgba(255,255,255,0.70);
+      background: rgba(237, 241, 244, 0.72);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 16px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .nz-zapwall-overlay {
-        background: radial-gradient(circle at 30% 20%, rgba(247,147,26,0.18) 0%, rgba(0,0,0,0) 52%),
-                    rgba(2, 6, 23, 0.68);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-      }
+      border-radius: 20px;
+      font-family: "Inter Display", "Inter", "Vazirmatn", -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     .nz-zapwall-card {
-      width: min(520px, 100%);
-      border-radius: 14px;
-      padding: 14px 14px 12px;
-      background: rgba(255,255,255,0.90);
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.10);
+      width: min(420px, 100%);
+      border-radius: 30px;
+      padding: 24px;
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(6, 19, 42, 0.18), 0 2px 8px rgba(6, 19, 42, 0.06);
       text-align: center;
-      color: #0f172a;
+      color: #4d585f;
+      font-weight: 500;
+    }
+
+    .nz-zapwall-title {
+      font-family: "Bricolage Grotesque", "Vazirmatn", "Inter Display", "Inter", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 600;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: #1d1d1d;
+    }
+
+    .nz-zapwall-sub { margin-top: 6px; font-size: 15px; line-height: 1.45; }
+
+    .nz-zapwall-btn {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 22px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #406ae4;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(64, 106, 228, 0.28);
+      transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .nz-zapwall-btn:hover { background: #3458c9; }
+    .nz-zapwall-btn:active { transform: scale(0.98); }
+    .nz-zapwall-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(64, 106, 228, 0.3); }
+
+    .nz-zapwall-note {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(77, 88, 95, 0.72);
     }
 
     @media (prefers-color-scheme: dark) {
+      .nz-zapwall-overlay { background: rgba(0, 0, 0, 0.55); }
       .nz-zapwall-card {
-        background: rgba(15, 23, 42, 0.82);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-        color: #f1f5f9;
+        background: #06132a;
+        color: #c3ccd9;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
       }
-    }
-
-    .nz-zapwall-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
-    .nz-zapwall-sub { margin-top: 4px; font-size: 13px; opacity: 0.85; }
-
-    .nz-zapwall-btn {
-      margin-top: 10px;
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      background: #f7931a;
-      color: #0b0f14;
-      box-shadow: 0 10px 22px rgba(247,147,26,0.25);
-    }
-
-    .nz-zapwall-btn:hover { filter: brightness(0.98); }
-    .nz-zapwall-btn:active { transform: translateY(1px); }
-
-    .nz-zapwall-note {
-      margin-top: 8px;
-      font-size: 12px;
-      opacity: 0.75;
+      .nz-zapwall-title { color: #ffffff; }
+      .nz-zapwall-note { color: rgba(195, 204, 217, 0.68); }
     }
   `;
 
@@ -410,7 +419,7 @@ const lockWall = (wall) => {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "nz-zapwall-btn";
-  btn.textContent = `⚡ Unlock for ${wall.amountSats} sats`;
+  btn.textContent = `Unlock for ${wall.amountSats} sats`;
 
   // Turn this button into a regular nostr-zap button.
   // LegacyZap will pick it up (because it has data-npub).

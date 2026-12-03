@@ -1,0 +1,81 @@
+/* Design tokens — SBC brand (https://sbc.om/brand/).
+   Shared by the zap dialog and the zap viewer dialog. */
+
+:host {
+  /* Brand palette */
+  --sbc-blue: #0098ea; /* the mark only, never large surfaces */
+  --sbc-royal: #406ae4; /* buttons, links, highlights */
+  --sbc-azure: #3b82f6; /* second stop of the icon gradient */
+  --sbc-navy: #06132a; /* dark surfaces and shadows */
+  --sbc-ink: #1d1d1d; /* headings and dark buttons */
+  --sbc-slate: #4d585f; /* body text */
+  --sbc-tint: #eaf0f9; /* panels inside cards */
+  --sbc-mist: #edf1f4; /* the field behind cards */
+  --sbc-white: #ffffff; /* cards */
+
+  /* Semantic tokens (light) */
+  --nz-card: var(--sbc-white);
+  --nz-panel: var(--sbc-tint);
+  --nz-field: var(--sbc-mist);
+  --nz-field-hover: #e3e9ee;
+  --nz-heading: var(--sbc-ink);
+  --nz-text: var(--sbc-slate);
+  --nz-muted: rgba(77, 88, 95, 0.72);
+  --nz-accent: var(--sbc-royal);
+  --nz-accent-hover: #3458c9;
+  --nz-accent-text: var(--sbc-royal);
+  --nz-on-accent: #ffffff;
+  --nz-gradient: linear-gradient(135deg, var(--sbc-royal), var(--sbc-azure));
+  --nz-ring: rgba(64, 106, 228, 0.3);
+  --nz-backdrop: rgba(6, 19, 42, 0.45);
+  --nz-shadow: 0 24px 60px rgba(6, 19, 42, 0.18), 0 2px 8px rgba(6, 19, 42, 0.06);
+  --nz-shadow-soft: 0 6px 18px rgba(6, 19, 42, 0.08);
+  --nz-success: #1f9d61;
+  --nz-success-soft: rgba(31, 157, 97, 0.12);
+  --nz-error: #d64545;
+  --nz-error-soft: rgba(214, 69, 69, 0.1);
+  --nz-overlay: rgba(255, 255, 255, 0.92);
+  --nz-skeleton: var(--sbc-mist);
+  --nz-skeleton-2: #dde4ea;
+
+  /* Shape */
+  --nz-radius-card: 30px;
+  --nz-radius-panel: 20px;
+  --nz-radius-field: 16px;
+  --nz-radius-pill: 999px;
+
+  /* Type */
+  --nz-font: "Inter Display", "Inter", "Vazirmatn", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nz-font-heading: "Bricolage Grotesque", "Vazirmatn", "Inter Display",
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Motion */
+  --nz-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nz-fast: 140ms;
+  --nz-slow: 240ms;
+}
+
+/* Dark surfaces use Navy. The send dialog uses .theme-dark, the viewer .dark-theme. */
+:host(.theme-dark),
+:host(.dark-theme) {
+  --nz-card: var(--sbc-navy);
+  --nz-panel: rgba(255, 255, 255, 0.06);
+  --nz-field: rgba(255, 255, 255, 0.08);
+  --nz-field-hover: rgba(255, 255, 255, 0.13);
+  --nz-heading: #ffffff;
+  --nz-text: #c3ccd9;
+  --nz-muted: rgba(195, 204, 217, 0.68);
+  --nz-accent-text: #8fb0ff;
+  --nz-ring: rgba(143, 176, 255, 0.4);
+  --nz-backdrop: rgba(0, 0, 0, 0.62);
+  --nz-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --nz-shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --nz-success: #4cc38a;
+  --nz-success-soft: rgba(76, 195, 138, 0.16);
+  --nz-error: #ff8080;
+  --nz-error-soft: rgba(255, 128, 128, 0.14);
+  --nz-overlay: rgba(6, 19, 42, 0.94);
+  --nz-skeleton: rgba(255, 255, 255, 0.06);
+  --nz-skeleton-2: rgba(255, 255, 255, 0.13);
+}
