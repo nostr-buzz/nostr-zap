@@ -702,6 +702,7 @@ const renderAmountDialog = async ({
         </div>
         <input name="comment" dir="auto" maxlength="280" autocomplete="off"
           placeholder="Add a comment (optional)" aria-label="Comment (optional)" />
+        <p class="nz-sender" role="status"></p>
         <div class="form-actions">
           <button class="cancel-button" type="button">Cancel</button>
           <button class="cta-button" ${ctaStyleAttr(buttonColor)} type="submit" disabled></button>
@@ -719,6 +720,24 @@ const renderAmountDialog = async ({
   const commentInput = amountDialog.querySelector('input[name="comment"]');
   const zapButtton = amountDialog.querySelector('button[type="submit"]');
   const cancelButton = amountDialog.querySelector('.cancel-button');
+  const senderNote = amountDialog.querySelector(".nz-sender");
+
+  // Tell the sender whether their profile will appear next to the zap. Without a
+  // Nostr signer the zap request is signed with a throwaway key, so the zap is
+  // listed as anonymous.
+  const updateSenderNote = () => {
+    if (!senderNote) return;
+    const signed = isNipO7ExtAvailable() && !anon;
+    senderNote.classList.toggle("is-anonymous", !signed);
+    senderNote.textContent = signed
+      ? "Your Nostr profile will be shown with this zap."
+      : anon
+        ? "This zap will be sent anonymously."
+        : "No Nostr signer found, so this zap will be anonymous. Use a Nostr extension to show your profile.";
+  };
+  updateSenderNote();
+  // Extensions can add window.nostr shortly after the page loads.
+  setTimeout(updateSenderNote, 1500);
   const dialogHeaderContainer = amountDialog.querySelector(
     ".dialog-header-container"
   );

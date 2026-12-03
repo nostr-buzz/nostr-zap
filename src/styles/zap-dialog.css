@@ -775,3 +775,16 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Sender note: whether the zap carries the sender's profile */
+.nostr-zap-dialog .nz-sender {
+  margin: 10px 4px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--nz-muted);
+  text-align: start;
+}
+
+.nostr-zap-dialog .nz-sender:empty {
+  display: none;
+}
